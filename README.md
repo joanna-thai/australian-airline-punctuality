@@ -5,7 +5,16 @@ that benchmarks Australia's domestic airlines on 22 years of government punctual
 It runs from raw CSV to a validated Power BI model and interactive dashboard, and is
 operated by a team of 11 specialist Claude Code subagents.
 
-![Raw vs mix-adjusted ranking](reports/figures/01_rank_shift_mix_adjusted.png)
+<a href="dashboards/benchmark.html">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="reports/figures/dashboard_dark.png">
+    <img alt="Ground Truth interactive dashboard: KPI tiles, raw vs mix-adjusted leaderboard, rolling on-time trend, group market share and route explorer" src="reports/figures/dashboard_light.png">
+  </picture>
+</a>
+
+<sub>The interactive dashboard (<code>dashboards/benchmark.html</code>): a single offline HTML
+file with year, airline, metric and route filters and a light/dark theme. Every number is
+recomputed in the browser from additive counts.</sub>
 
 > **Headline finding:** compare each airline with *the other airlines on the same route in
 > the same month* and the raw league table can point the wrong way. In 2025 QantasLink was
@@ -76,6 +85,8 @@ number published in `analyses/`.
 
 ## Findings
 
+![2025: raw gap to industry vs like-for-like gap to peers, with 95% intervals](reports/figures/01_rank_shift_mix_adjusted.png)
+
 | Question | Answer |
 |---|---|
 | [Most punctual airline?](analyses/2026-12-03_who_is_most_punctual.md) | No clear #1. 2025: Qantas is the only airline clearly ahead of its peers (+3.3 pts, 95% CI +1.5 to +5.0; +2.8 vs non-Qantas-Group rivals), but its edge over Virgin Australia is not clear. QantasLink ties Virgin raw but trails its peers. |
@@ -138,6 +149,7 @@ uv run bench all [--refresh]        # full pipeline (offline from snapshot, or f
 uv run bench sql "select ..." [--explain]
 uv run bench profile marts.fct_route_month
 uv run bench validate               # QA gate
+uv run python scripts/screenshot_dashboard.py   # refresh README screenshots (needs Chrome/Edge)
 uv run pytest && uv run ruff check src tests && uv run sqlfluff lint dbt/models
 ```
 

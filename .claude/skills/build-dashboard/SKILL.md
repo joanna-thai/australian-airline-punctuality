@@ -28,4 +28,6 @@ Delegate to **data-viz-designer**.
 3. Check: no console errors; every filter changes every panel; light and dark theme;
    width 375 px (no horizontal scroll); numbers in the leaderboard match
    `marts.mart_airline_benchmark_annual` for a single full year.
-4. `/validate` before sharing.
+4. If the layout changed, refresh the README screenshots:
+   `uv run python scripts/screenshot_dashboard.py` (light and dark, needs Chrome or Edge).
+5. `/validate` before sharing.

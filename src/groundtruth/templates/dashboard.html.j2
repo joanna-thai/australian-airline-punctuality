@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ground Truth Airline Benchmark</title>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --accent: #257de0; --good: #006c10; --bad: #c62828; --chip: #f1f1f1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --accent: #338ced; --good: #53c556; --bad: #eb6263; --chip: #262626;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --accent: #338ced; --good: #53c556; --bad: #eb6263; --chip: #262626;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; }
+header h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--ink-2); max-width: 820px; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+  margin: 20px 0 16px; padding: 12px 14px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; }
+.filters label { color: var(--ink-2); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-right: 6px; }
+select, button { font: inherit; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  background: var(--chip); border: 1px solid var(--border); cursor: pointer; user-select: none; font-size: 13px; }
+.chip[aria-pressed="false"] { opacity: .45; }
+.chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.kpi .label { color: var(--ink-2); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.kpi .value { font-size: 28px; font-weight: 650; margin-top: 2px; }
+.kpi .note { color: var(--ink-2); font-size: 12px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.card h2 { font-size: 16px; margin: 0 0 2px; }
+.card .sub { color: var(--ink-2); font-size: 12.5px; margin: 0 0 10px; }
+.plot { width: 100%; height: 360px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--ink-2); font-weight: 600; font-size: 12px; }
+td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+.up { color: var(--good); } .down { color: var(--bad); }
+.scroll { overflow-x: auto; }
+footer { margin-top: 24px; color: var(--ink-2); font-size: 12px; }
+footer a { color: var(--accent); }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .plot { height: 300px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Who really runs Australia's most punctual airline?</h1>
+    <p>Benchmarking domestic airlines on BITRE on-time performance data. Raw rankings reward airlines
+      that fly easier routes; the <strong>mix-adjusted</strong> view compares each airline with its
+      peers on the same routes in the same months. Data to <span id="asof"></span>.</p>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <div><label for="from">From</label><select id="from"></select>
+      <label for="to" style="margin-left:6px">to</label><select id="to"></select></div>
+    <div><label>Airlines</label><span class="chips" id="chips"></span></div>
+    <div class="seg" role="group" aria-label="Trend metric"><label>Trend</label>
+      <button data-metric="otp" aria-pressed="true">On-time arrivals</button>
+      <button data-metric="cx" aria-pressed="false">Cancellations</button>
+      <button data-metric="gap" aria-pressed="false">Mix-adjusted gap</button></div>
+    <div><button id="theme" type="button">Toggle theme</button></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid">
+    <div class="card wide">
+      <h2>Leaderboard: raw vs mix-adjusted</h2>
+      <p class="sub">Selected period, BITRE competitive routes. Ranked airlines flew at least 100 sectors per month on average.
+        Gap = on-time rate on shared routes minus what peers achieved on the same routes and months.</p>
+      <div class="scroll"><table id="leader"></table></div>
+    </div>
+    <div class="card wide">
+      <h2 id="trend-title">On-time arrival rate</h2>
+      <p class="sub" id="trend-sub">Rolling 12-month rate by airline.</p>
+      <div id="trend" class="plot" style="height:400px"></div>
+    </div>
+    <div class="card">
+      <h2>Share of flights by airline group</h2>
+      <p class="sub">BITRE-reporting airlines, whole networks, monthly.</p>
+      <div id="share" class="plot"></div>
+    </div>
+    <div class="card">
+      <h2>Route explorer</h2>
+      <p class="sub"><label for="route" style="text-transform:none;letter-spacing:0">Route</label>
+        <select id="route"></select> <span id="route-meta"></span></p>
+      <div id="routeplot" class="plot"></div>
+    </div>
+  </div>
+
+  <footer>
+    Source: <a href="https://data.gov.au/data/dataset/domestic-airline-on-time-performance">BITRE Domestic Airlines On Time Performance</a>
+    (CC BY 3.0 AU). On time = arrived within 15 minutes of schedule. Cancellation rate = cancellations / sectors scheduled.
+    Built <span id="built"></span> by Ground Truth (<code>uv run bench dashboard</code>).
+  </footer>
+</div>
+
+<script>
+const D = {{ data_json | safe }};
+const $ = (s) => document.querySelector(s);
+const pct = (v, d = 1) => v == null || isNaN(v) ? "–" : (v * 100).toFixed(d) + "%";
+const pts = (v) => v == null || isNaN(v) ? "–" : (v >= 0 ? "+" : "") + (v * 100).toFixed(1) + " pts";
+const short = (a) => D.shortNames[a] || a;
+const isDark = () => getComputedStyle(document.documentElement).colorScheme === "dark";
+const colorOf = (a) => ((isDark() ? D.airlineColorsDark : D.airlineColors)[a]) || "#9c9c9c";
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+// ---------- reshape column data into rows ----------
+const rows = (cols) => cols[Object.keys(cols)[0]].map((_, i) =>
+  Object.fromEntries(Object.keys(cols).map((k) => [k, cols[k][i]])));
+const M = rows(D.monthly), R = rows(D.routes), S = rows(D.share);
+const years = [...new Set(M.map((r) => +r.month_start.slice(0, 4)))].sort();
+const airlines = D.airlineOrder.filter((a) => M.some((r) => r.airline === a));
+
+const state = { from: years[years.length - 2], to: years[years.length - 1], metric: "otp",
+  selected: new Set(["Qantas", "Virgin Australia", "Jetstar", "QantasLink", "Rex"]) };
+try { const saved = JSON.parse(localStorage.getItem("gt-filters") || "null");
+  if (saved) Object.assign(state, saved, { selected: new Set(saved.selected) }); } catch (e) {}
+const persist = () => { try { localStorage.setItem("gt-filters",
+  JSON.stringify({ ...state, selected: [...state.selected] })); } catch (e) {} };
+
+// ---------- controls ----------
+for (const id of ["from", "to"]) {
+  $("#" + id).innerHTML = years.map((y) => `<option>${y}</option>`).join("");
+  $("#" + id).value = state[id];
+  $("#" + id).onchange = (e) => { state[id] = +e.target.value;
+    if (state.from > state.to) { state.from = state.to = +e.target.value;
+      $("#from").value = $("#to").value = state.to; }
+    render(); };
+}
+$("#chips").innerHTML = airlines.map((a) =>
+  `<span class="chip" role="button" tabindex="0" data-a="${a}" aria-pressed="${state.selected.has(a)}">` +
+  `<i style="background:${colorOf(a)}"></i>${short(a)}</span>`).join("");
+document.querySelectorAll(".chip").forEach((c) => {
+  const toggle = () => { const a = c.dataset.a;
+    state.selected.has(a) ? state.selected.delete(a) : state.selected.add(a);
+    c.setAttribute("aria-pressed", state.selected.has(a)); render(); };
+  c.onclick = toggle; c.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+});
+document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => {
+  state.metric = b.dataset.metric;
+  document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  render();
+});
+$("#theme").onclick = () => {
+  const root = document.documentElement;
+  root.dataset.theme = isDark() ? "light" : "dark"; render();
+};
+const routeNames = [...new Set(R.map((r) => r.route))].sort();
+$("#route").innerHTML = routeNames.map((r) => `<option>${r}</option>`).join("");
+$("#route").value = routeNames.includes("Sydney-Melbourne") ? "Sydney-Melbourne" : routeNames[0];
+$("#route").onchange = render;
+
+// ---------- metrics (all from additive counts) ----------
+function aggregate(list) {
+  const t = { scheduled: 0, flown: 0, cx: 0, ot: 0, cFlown: 0, cOt: 0, exp: 0, months: new Set() };
+  for (const r of list) {
+    t.scheduled += r.sectors_scheduled; t.flown += r.sectors_flown; t.cx += r.cancellations;
+    t.ot += r.arrivals_on_time; t.cFlown += r.contested_flown; t.cOt += r.contested_on_time;
+    t.exp += r.expected_on_time; t.months.add(r.month_start);
+  }
+  t.otp = t.flown ? t.ot / t.flown : null;
+  t.cxRate = t.scheduled ? t.cx / t.scheduled : null;
+  t.gap = t.cFlown ? (t.cOt - t.exp) / t.cFlown : null;
+  return t;
+}
+const inPeriod = (r) => { const y = +r.month_start.slice(0, 4); return y >= state.from && y <= state.to; };
+
+function layout(extra = {}) {
+  return Object.assign({
+    margin: { l: 52, r: 110, t: 8, b: 36 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    font: { family: "system-ui, -apple-system, Segoe UI, sans-serif", size: 12, color: css("--ink-2") },
+    xaxis: { gridcolor: css("--grid"), linecolor: css("--axis"), zeroline: false },
+    yaxis: { gridcolor: css("--grid"), linecolor: css("--axis"), zeroline: false },
+    hovermode: "x unified", showlegend: false,
+    hoverlabel: { bgcolor: css("--surface"), bordercolor: css("--axis"), font: { color: css("--ink") } },
+  }, extra);
+}
+const config = { displayModeBar: false, responsive: true };
+
+function renderKpis(period) {
+  const all = aggregate(period);
+  const byAirline = airlines.map((a) => ({ a, ...aggregate(period.filter((r) => r.airline === a)) }))
+    .filter((x) => x.flown >= 100 * x.months.size && x.cFlown > 0);
+  const best = byAirline.sort((x, y) => y.gap - x.gap)[0];
+  const label = state.from === state.to ? state.from : `${state.from}–${state.to}`;
+  $("#kpis").innerHTML = [
+    ["Industry on-time arrivals", pct(all.otp), label],
+    ["Industry cancellation rate", pct(all.cxRate, 2), label],
+    ["Flights flown (competitive routes)", all.flown.toLocaleString("en-AU"), label],
+    ["Best mix-adjusted airline", best ? short(best.a) : "–", best ? pts(best.gap) + " vs peers on the same routes" : ""],
+  ].map(([l, v, n]) => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></div>`).join("");
+}
+
+function renderLeader(period) {
+  const list = airlines.map((a) => ({ a, ...aggregate(period.filter((r) => r.airline === a)) }))
+    .filter((x) => x.flown > 0 && x.flown >= 100 * x.months.size);
+  const rawOrder = [...list].sort((x, y) => y.otp - x.otp);
+  const adjOrder = [...list].filter((x) => x.cFlown > 0).sort((x, y) => y.gap - x.gap);
+  list.forEach((x) => { x.rawRank = rawOrder.indexOf(x) + 1; x.adjRank = adjOrder.indexOf(x) + 1 || null; });
+  list.sort((x, y) => (x.adjRank || 99) - (y.adjRank || 99));
+  $("#leader").innerHTML = `<thead><tr><th>Airline</th><th>Flights flown</th><th>On-time arrivals</th>
+    <th>Cancellation rate</th><th>Raw rank</th><th>Mix-adjusted gap</th><th>Adjusted rank</th><th>Rank change</th></tr></thead><tbody>` +
+    list.map((x) => { const d = x.adjRank ? x.rawRank - x.adjRank : null;
+      return `<tr><td><span class="sw" style="background:${colorOf(x.a)}"></span>${x.a}</td>
+      <td>${x.flown.toLocaleString("en-AU")}</td><td>${pct(x.otp)}</td><td>${pct(x.cxRate, 2)}</td>
+      <td>#${x.rawRank}</td><td>${pts(x.gap)}</td><td>${x.adjRank ? "#" + x.adjRank : "–"}</td>
+      <td class="${d > 0 ? "up" : d < 0 ? "down" : ""}">${d == null ? "–" : d > 0 ? "▲ " + d : d < 0 ? "▼ " + -d : "="}</td></tr>`; }).join("") +
+    "</tbody>";
+}
+
+function renderTrend() {
+  const titles = { otp: ["On-time arrival rate", "Rolling 12-month on-time arrival rate by airline."],
+    cx: ["Cancellation rate", "Rolling 12-month cancellations / sectors scheduled."],
+    gap: ["Mix-adjusted gap vs peers", "Rolling 12 months. Above zero = beats other airlines on the same routes and months."] };
+  $("#trend-title").textContent = titles[state.metric][0];
+  $("#trend-sub").textContent = titles[state.metric][1];
+  const traces = [], ends = [];
+  for (const a of airlines.filter((a) => state.selected.has(a))) {
+    const series = M.filter((r) => r.airline === a);
+    const x = [], y = [];
+    for (let i = 11; i < series.length; i++) {
+      const w = series.slice(i - 11, i + 1);
+      const t = aggregate(w);
+      const v = state.metric === "otp" ? t.otp : state.metric === "cx" ? t.cxRate : t.gap;
+      const yr = +series[i].month_start.slice(0, 4);
+      if (yr >= state.from - 3 && yr <= state.to && v != null) { x.push(series[i].month_start + "-01"); y.push(v); }
+    }
+    if (!x.length) continue;
+    traces.push({ x, y, name: short(a), type: "scatter", mode: "lines", line: { color: colorOf(a), width: 2 },
+      hovertemplate: `${short(a)}: %{y:${state.metric === "gap" ? "+.1%" : ".1%"}}<extra></extra>` });
+    ends.push({ a, x: x[x.length - 1], y: y[y.length - 1] });
+  }
+  // Direct labels at line ends, nudged apart so they never collide.
+  const allY = traces.flatMap((t) => t.y);
+  const gap = (Math.max(...allY) - Math.min(...allY)) * 0.045;
+  ends.sort((p, q) => p.y - q.y).forEach((e, i, arr) => { e.ly = i ? Math.max(e.y, arr[i - 1].ly + gap) : e.y; });
+  for (const e of ends) traces.push({ x: [e.x], y: [e.ly], mode: "text", text: ["  " + short(e.a)],
+    textposition: "middle right", textfont: { color: css("--ink"), size: 11 }, hoverinfo: "skip", cliponaxis: false });
+  Plotly.react("trend", traces, layout({ yaxis: { tickformat: state.metric === "gap" ? "+.0%" : ".0%",
+    gridcolor: css("--grid"), zeroline: state.metric === "gap", zerolinecolor: css("--axis") } }), config);
+}
+
+function renderShare() {
+  const months = [...new Set(S.map((r) => r.month_start))].filter((m) => {
+    const y = +m.slice(0, 4); return y >= state.from - 3 && y <= state.to; });
+  const traces = D.groupOrder.map((g) => ({
+    x: months.map((m) => m + "-01"), name: g, stackgroup: "one", type: "scatter", mode: "lines",
+    y: months.map((m) => (S.find((r) => r.month_start === m && r.airline_group === g) || { share: 0 }).share),
+    line: { width: 0.5, color: css("--surface") }, fillcolor: D.groupColors[g],
+    hovertemplate: `${g}: %{y:.1%}<extra></extra>` }));
+  Plotly.react("share", traces, layout({ yaxis: { tickformat: ".0%", range: [0, 1], gridcolor: css("--grid") },
+    showlegend: true, legend: { orientation: "h", y: -0.15 }, margin: { l: 52, r: 16, t: 8, b: 40 } }), config);
+}
+
+function renderRoute() {
+  const route = $("#route").value;
+  const list = R.filter((r) => r.route === route && r.year >= state.from && r.year <= state.to);
+  const by = {};
+  for (const r of list) { by[r.airline] ??= { flown: 0, ot: 0, cx: 0, sch: 0 };
+    by[r.airline].flown += r.flown; by[r.airline].ot += r.on_time; by[r.airline].cx += r.cancelled; by[r.airline].sch += r.scheduled; }
+  const names = Object.keys(by).filter((a) => by[a].flown > 0).sort((a, b) => by[b].ot / by[b].flown - by[a].ot / by[a].flown);
+  const dist = (R.find((r) => r.route === route) || {}).distance_km;
+  $("#route-meta").textContent = dist ? `· ${Math.round(dist).toLocaleString("en-AU")} km` : "";
+  Plotly.react("routeplot", [{ type: "bar", orientation: "h", y: names.map(short), x: names.map((a) => by[a].ot / by[a].flown),
+    marker: { color: names.map(colorOf), line: { color: css("--surface"), width: 2 } },
+    text: names.map((a) => `${pct(by[a].ot / by[a].flown)} · ${by[a].flown.toLocaleString("en-AU")} flights`),
+    textposition: "outside", cliponaxis: false,
+    customdata: names.map((a) => pct(by[a].cx / by[a].sch, 2)),
+    hovertemplate: "%{y}: on time %{x:.1%}, cancellations %{customdata}<extra></extra>" }],
+    layout({ hovermode: "closest", xaxis: { tickformat: ".0%", range: [0, 1.15], gridcolor: css("--grid") },
+      yaxis: { autorange: "reversed", gridcolor: "rgba(0,0,0,0)" }, margin: { l: 110, r: 30, t: 8, b: 36 } }), config);
+  if (!names.length) $("#route-meta").textContent += " · no flights in selected period";
+}
+
+function render() {
+  persist();
+  document.querySelectorAll(".chip i").forEach((i) => i.style.background = colorOf(i.parentElement.dataset.a));
+  const period = M.filter(inPeriod);
+  renderKpis(period); renderLeader(period); renderTrend(); renderShare(); renderRoute();
+}
+$("#asof").textContent = D.asOf; $("#built").textContent = D.builtOn;
+render();
+</script>
+</body>
+</html>

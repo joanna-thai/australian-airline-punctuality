@@ -27,7 +27,7 @@ def model_fields():
 
 def test_every_visual_field_exists_in_model(model_fields):
     for path in REPORT.rglob("visual.json"):
-        visual = json.loads(path.read_text())["visual"]
+        visual = json.loads(path.read_text(encoding="utf-8"))["visual"]
         for role in visual["query"]["queryState"].values():
             for proj in role["projections"]:
                 ref = next(iter(proj["field"].values()))
@@ -58,4 +58,4 @@ def test_no_measure_averages_a_rate():
 def test_all_json_parses():
     for path in Path(powerbi.PBI_DIR).rglob("*"):
         if path.suffix in {".json", ".pbir", ".pbism", ".pbip"} or path.name == ".platform":
-            json.loads(path.read_text())
+            json.loads(path.read_text(encoding="utf-8"))

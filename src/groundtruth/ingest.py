@@ -135,7 +135,7 @@ def ingest_ourairports(cfg: dict) -> SnapshotRecord:
 
 def load_manifest() -> dict:
     if MANIFEST_PATH.exists():
-        return json.loads(MANIFEST_PATH.read_text())
+        return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     return {}
 
 
@@ -152,5 +152,5 @@ def run(offline: bool = False) -> list[SnapshotRecord]:
     manifest = load_manifest()
     for rec in records:
         manifest[rec.source] = asdict(rec)
-    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n")
+    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return records

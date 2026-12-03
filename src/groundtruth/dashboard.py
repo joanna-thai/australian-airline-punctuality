@@ -81,5 +81,5 @@ def build(output: Path | None = None) -> Path:
     )
     output = output or DASHBOARDS_DIR / "benchmark.html"
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(html)
+    output.write_text(html, encoding="utf-8")
     return output

@@ -291,7 +291,7 @@ def write_semantic_model() -> None:
         },
     )
     _platform(MODEL_DIR, "SemanticModel")
-    (d / "database.tmdl").write_text("database\n\tcompatibilityLevel: 1600\n")
+    (d / "database.tmdl").write_text("database\n\tcompatibilityLevel: 1600\n", encoding="utf-8")
     model = [
         "model Model",
         "\tculture: en-AU",
@@ -306,13 +306,14 @@ def write_semantic_model() -> None:
         *[f"ref table {_q(t)}" for t in TABLES],
         "",
     ]
-    (d / "model.tmdl").write_text("\n".join(model))
+    (d / "model.tmdl").write_text("\n".join(model), encoding="utf-8")
     (d / "expressions.tmdl").write_text(
         "/// Absolute path to the repository's data/marts folder (run `uv run bench export`).\n"
         'expression DataFolder = "C:\\GroundTruth\\data\\marts" meta [IsParameterQuery=true, '
         'Type="Text", IsParameterQueryRequired=true]\n'
         f"\tlineageTag: {_tag('DataFolder')}\n\n"
-        "\tannotation PBI_ResultType = Text\n"
+        "\tannotation PBI_ResultType = Text\n",
+        encoding="utf-8",
     )
     rels = []
     for f_t, f_c, t_t, t_c in RELATIONSHIPS:
@@ -322,9 +323,9 @@ def write_semantic_model() -> None:
             f"\ttoColumn: {_q(t_t)}.{_q(t_c)}",
             "",
         ]
-    (d / "relationships.tmdl").write_text("\n".join(rels))
+    (d / "relationships.tmdl").write_text("\n".join(rels), encoding="utf-8")
     for table, desc in TABLES.items():
-        (d / "tables" / f"{table}.tmdl").write_text(table_tmdl(table, desc))
+        (d / "tables" / f"{table}.tmdl").write_text(table_tmdl(table, desc), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- PBIR (report)
@@ -617,7 +618,7 @@ def write_report() -> None:
 
 def _json(path: Path, obj: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2) + "\n")
+    path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 
 
 def _platform(folder: Path, kind: str) -> None:

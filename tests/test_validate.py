@@ -4,7 +4,8 @@ from groundtruth import validate
 def test_claims_are_parsed_from_front_matter(tmp_path):
     doc = tmp_path / "a.md"
     doc.write_text(
-        "---\ntitle: x\nclaims:\n  - id: c1\n    sql: select 1\n    expected: 1\n---\n# Body\n"
+        "---\ntitle: x\nclaims:\n  - id: c1\n    sql: select 1\n    expected: 1\n---\n# Body\n",
+        encoding="utf-8",
     )
     claims = validate.load_claims(doc)
     assert claims == [{"id": "c1", "sql": "select 1", "expected": 1}]
@@ -12,7 +13,7 @@ def test_claims_are_parsed_from_front_matter(tmp_path):
 
 def test_no_front_matter_means_no_claims(tmp_path):
     doc = tmp_path / "b.md"
-    doc.write_text("# Just text\n")
+    doc.write_text("# Just text\n", encoding="utf-8")
     assert validate.load_claims(doc) == []
 
 

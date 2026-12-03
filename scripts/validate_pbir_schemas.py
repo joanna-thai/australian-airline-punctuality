@@ -36,7 +36,7 @@ root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "powerbi")
 ok = bad = 0
 PATTERNS = ("*.json", "*.pbir", "*.pbism", "*.pbip", ".platform")
 for f in sorted(path for pattern in PATTERNS for path in root.rglob(pattern)):
-    doc = json.loads(f.read_text())
+    doc = json.loads(f.read_text(encoding="utf-8"))
     uri = doc.get("$schema")
     if not uri:
         print("SKIP (no $schema)", f)

@@ -38,7 +38,7 @@ class Result:
 
 
 def check_snapshot_hashes() -> list[Result]:
-    manifest = json.loads((ROOT / "data/raw/manifest.json").read_text())
+    manifest = json.loads((ROOT / "data/raw/manifest.json").read_text(encoding="utf-8"))
     results = []
     for name, rec in manifest.items():
         path = ROOT / rec["snapshot"]
@@ -115,7 +115,7 @@ FRONT_MATTER = re.compile(r"^---\n(.*?)\n---\n", re.DOTALL)
 
 
 def load_claims(path: Path) -> list[dict]:
-    match = FRONT_MATTER.match(path.read_text())
+    match = FRONT_MATTER.match(path.read_text(encoding="utf-8"))
     if not match:
         return []
     meta = yaml.safe_load(match.group(1)) or {}
@@ -171,5 +171,5 @@ def write_markdown(results: list[Result]) -> Path:
     lines += [f"| {r.check} | {'PASS' if r.passed else 'FAIL'} | {r.detail} |" for r in results]
     REPORTS_DIR.mkdir(exist_ok=True)
     out = REPORTS_DIR / "validation_report.md"
-    out.write_text("\n".join(lines) + "\n")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return out

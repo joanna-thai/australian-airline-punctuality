@@ -29,7 +29,11 @@ else:
     latest = "unknown"
     manifest = ROOT / "data/raw/manifest.json"
     if manifest.exists():
-        latest = json.loads(manifest.read_text()).get("bitre_otp", {}).get("downloaded_at", latest)
+        latest = (
+            json.loads(manifest.read_text(encoding="utf-8"))
+            .get("bitre_otp", {})
+            .get("downloaded_at", latest)
+        )
     print(
         f"Ground Truth environment ready. BITRE snapshot downloaded {latest}. "
         "Read AGENTS.md; use /analyze, /explore-data, /write-query, /create-viz, "

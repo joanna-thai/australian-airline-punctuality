@@ -55,5 +55,5 @@ def write_profile(relation: str) -> Path:
     out_dir = REPORTS_DIR / "profiles"
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{relation.replace('.', '__')}.md"
-    out.write_text(profile_table(relation))
+    out.write_text(profile_table(relation), encoding="utf-8")
     return out

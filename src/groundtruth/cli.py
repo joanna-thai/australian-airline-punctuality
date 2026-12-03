@@ -171,7 +171,7 @@ def profile(relation: str = typer.Argument(..., help="e.g. marts.fct_route_month
     from groundtruth.profile import write_profile
 
     path = write_profile(relation)
-    console.print(path.read_text())
+    console.print(path.read_text(encoding="utf-8"))
     console.print(f"[dim]Saved to {path}[/]")
 
 

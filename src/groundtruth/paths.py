@@ -19,7 +19,7 @@ def _load_dotenv() -> None:
     env_file = ROOT / ".env"
     if not env_file.exists():
         return
-    for line in env_file.read_text().splitlines():
+    for line in env_file.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -45,5 +45,5 @@ HTTP_TIMEOUT = float(os.environ.get("GT_HTTP_TIMEOUT", "120"))
 
 def load_sources() -> dict:
     """Return the `sources` mapping from config/sources.yaml."""
-    with (CONFIG_DIR / "sources.yaml").open() as fh:
+    with (CONFIG_DIR / "sources.yaml").open(encoding="utf-8") as fh:
         return yaml.safe_load(fh)["sources"]

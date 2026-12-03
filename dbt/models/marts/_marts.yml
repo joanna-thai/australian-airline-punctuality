@@ -157,6 +157,27 @@ models:
       - {name: rank_raw, data_type: bigint}
       - {name: rank_mix_adjusted, data_type: bigint}
       - {name: rank_cancellations, data_type: bigint}
+      - name: rival_contested_sectors_flown
+        data_type: bigint
+      - name: rival_contested_arrivals_on_time
+        data_type: bigint
+      - name: expected_arrivals_on_time_vs_rivals
+        data_type: double
+      - name: rival_adjusted_gap
+        data_type: double
+        description: Like mix_adjusted_gap, but benchmarked only against airlines outside the corporate group.
+      - name: gap_clusters
+        data_type: bigint
+        description: Months contributing to the gap (clusters for the standard error).
+      - name: mix_adjusted_gap_se
+        data_type: double
+        description: Month-clustered standard error of mix_adjusted_gap (ratio estimator).
+      - {name: mix_adjusted_gap_ci_low, data_type: double}
+      - {name: mix_adjusted_gap_ci_high, data_type: double}
+      - {name: rival_adjusted_gap_se, data_type: double}
+      - {name: rival_adjusted_gap_ci_low, data_type: double}
+      - {name: rival_adjusted_gap_ci_high, data_type: double}
+      - {name: rank_rival_adjusted, data_type: bigint}
 
   - name: mart_market_share_monthly
     description: Airline and group share of sectors flown by BITRE-reporting airlines (whole network).

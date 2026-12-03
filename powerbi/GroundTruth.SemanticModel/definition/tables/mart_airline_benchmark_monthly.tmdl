@@ -55,6 +55,12 @@ table mart_airline_benchmark_monthly
 		displayFolder: Punctuality
 		lineageTag: 22b9a899-6e34-5f73-a52d-f4dff07287aa
 
+	/// Like Mix-adjusted Gap, but benchmarked only against airlines outside the same corporate group (sensitivity check).
+	measure 'Rival-adjusted Gap (pts)' = DIVIDE(SUM('mart_airline_benchmark_monthly'[rival_contested_arrivals_on_time]) - SUM('mart_airline_benchmark_monthly'[expected_arrivals_on_time_vs_rivals]), SUM('mart_airline_benchmark_monthly'[rival_contested_sectors_flown]))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Punctuality
+		lineageTag: 0d284fb1-4c49-5c37-bb46-72a5cc6c367e
+
 	/// At least 100 sectors flown per month on average.
 	measure 'Is Rankable' = [Sectors Flown] >= 100 * DISTINCTCOUNT('mart_airline_benchmark_monthly'[month_start])
 		formatString: TRUE/FALSE
@@ -165,6 +171,24 @@ table mart_airline_benchmark_monthly
 		summarizeBy: sum
 		sourceColumn: expected_arrivals_on_time
 
+	column rival_contested_sectors_flown
+		dataType: int64
+		lineageTag: a0906971-c507-5588-811d-901aa468362a
+		summarizeBy: none
+		sourceColumn: rival_contested_sectors_flown
+
+	column rival_contested_arrivals_on_time
+		dataType: int64
+		lineageTag: 9acd6d68-ea0f-5a81-91c8-9cf0dfa999ad
+		summarizeBy: none
+		sourceColumn: rival_contested_arrivals_on_time
+
+	column expected_arrivals_on_time_vs_rivals
+		dataType: double
+		lineageTag: 874a012d-59c1-52ea-acd7-5182d94a57aa
+		summarizeBy: none
+		sourceColumn: expected_arrivals_on_time_vs_rivals
+
 	column on_time_arrival_rate
 		dataType: double
 		formatString: 0.0%
@@ -240,6 +264,13 @@ table mart_airline_benchmark_monthly
 		lineageTag: 0456ef55-645f-5b95-afe3-773614b516a5
 		summarizeBy: none
 		sourceColumn: mix_adjusted_gap
+
+	column rival_adjusted_gap
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8125fbff-c00b-57a9-82b5-2b7d0d4d4066
+		summarizeBy: none
+		sourceColumn: rival_adjusted_gap
 
 	column raw_gap_vs_industry
 		dataType: double

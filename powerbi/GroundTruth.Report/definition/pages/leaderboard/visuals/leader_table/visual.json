@@ -93,6 +93,20 @@
                       "Entity": "mart_airline_benchmark_monthly"
                     }
                   },
+                  "Property": "Rival-adjusted Gap (pts)"
+                }
+              },
+              "queryRef": "mart_airline_benchmark_monthly.Rival-adjusted Gap (pts)",
+              "nativeQueryRef": "Rival-adjusted Gap (pts)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_airline_benchmark_monthly"
+                    }
+                  },
                   "Property": "Rank (Mix-adjusted)"
                 }
               },

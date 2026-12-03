@@ -34,7 +34,9 @@ TABLES = {
     "dim_airline": "Canonical airlines with group and business model.",
     "dim_month": "Calendar months with Australian financial year and industry era.",
     "dim_route": "Directional BITRE routes with distance band.",
-    "mart_airline_benchmark_monthly": "Airline x month benchmark on competitive routes (additive counts).",
+    "mart_airline_benchmark_monthly": (
+        "Airline x month benchmark on competitive routes (additive counts)."
+    ),
     "fct_route_month": "Airline x route x month on competitive routes with peer benchmark.",
     "mart_market_share_monthly": "Airline x month share of flights flown (whole networks).",
 }
@@ -130,7 +132,19 @@ MEASURES = [
         f"SUM('{B}'[contested_sectors_flown]))",
         "+0.0%;-0.0%;0.0%",
         "Punctuality",
-        "On-time rate on shared routes minus what other airlines achieved on the same routes and months.",
+        "On-time rate on shared routes minus what other airlines achieved on the same routes"
+        " and months.",
+    ),
+    Measure(
+        "Rival-adjusted Gap (pts)",
+        B,
+        f"DIVIDE(SUM('{B}'[rival_contested_arrivals_on_time]) - "
+        f"SUM('{B}'[expected_arrivals_on_time_vs_rivals]), "
+        f"SUM('{B}'[rival_contested_sectors_flown]))",
+        "+0.0%;-0.0%;0.0%",
+        "Punctuality",
+        "Like Mix-adjusted Gap, but benchmarked only against airlines outside the same"
+        " corporate group (sensitivity check).",
     ),
     Measure(
         "Is Rankable",
@@ -424,6 +438,7 @@ PAGES = {
                         ("m", B, "On-time Arrival %"),
                         ("m", B, "Rank (Raw)"),
                         ("m", B, "Mix-adjusted Gap (pts)"),
+                        ("m", B, "Rival-adjusted Gap (pts)"),
                         ("m", B, "Rank (Mix-adjusted)"),
                         ("m", B, "Rank Change"),
                         ("m", B, "Cancellation %"),

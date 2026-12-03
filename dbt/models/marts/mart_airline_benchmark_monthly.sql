@@ -19,7 +19,13 @@ airline_month as (
         cast(sum(arrivals_on_time) as bigint) as arrivals_on_time,
         cast(sum(sectors_flown) filter (where is_contested) as bigint) as contested_sectors_flown,
         cast(sum(arrivals_on_time) filter (where is_contested) as bigint) as contested_arrivals_on_time,
-        sum(expected_arrivals_on_time) filter (where is_contested) as expected_arrivals_on_time
+        sum(expected_arrivals_on_time) filter (where is_contested) as expected_arrivals_on_time,
+        cast(sum(sectors_flown) filter (where is_contested_by_rival) as bigint)
+            as rival_contested_sectors_flown,
+        cast(sum(arrivals_on_time) filter (where is_contested_by_rival) as bigint)
+            as rival_contested_arrivals_on_time,
+        sum(expected_arrivals_on_time_vs_rivals) filter (where is_contested_by_rival)
+            as expected_arrivals_on_time_vs_rivals
     from route_month
     group by airline, month_start
 ),
@@ -56,6 +62,9 @@ select
     *,
     -- Positive = beats peers on the same routes in the same month (percentage points / 100).
     contested_on_time_rate - expected_on_time_rate as mix_adjusted_gap,
+    -- Same idea, but benchmarked only against airlines outside the corporate group.
+    {{ safe_divide('rival_contested_arrivals_on_time - expected_arrivals_on_time_vs_rivals',
+                   'rival_contested_sectors_flown') }} as rival_adjusted_gap,
     on_time_arrival_rate - industry_on_time_rate as raw_gap_vs_industry,
     case
         when is_rankable

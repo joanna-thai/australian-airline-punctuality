@@ -29,6 +29,12 @@ table fct_route_month
 		summarizeBy: none
 		sourceColumn: airline_group
 
+	column corporate_group
+		dataType: string
+		lineageTag: e4f26b46-9b88-5a02-8915-57de48a54b87
+		summarizeBy: none
+		sourceColumn: corporate_group
+
 	column route_name
 		dataType: string
 		lineageTag: 0050ffdf-8745-583a-b988-0604a94652cd
@@ -147,6 +153,37 @@ table fct_route_month
 		lineageTag: 3e6e22be-5b1a-55d2-a3e6-84909c31ad22
 		summarizeBy: sum
 		sourceColumn: expected_arrivals_on_time
+
+	column rival_sectors_flown
+		dataType: int64
+		lineageTag: f45cbc6a-a17f-5d99-8168-df8d4b22022c
+		summarizeBy: none
+		sourceColumn: rival_sectors_flown
+
+	column rival_arrivals_on_time
+		dataType: int64
+		lineageTag: 94a1fe49-469d-58af-9b5c-72c35a54cd67
+		summarizeBy: none
+		sourceColumn: rival_arrivals_on_time
+
+	column rival_on_time_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 04aa2f6d-5c06-5c7c-b4f8-b2919f8640c8
+		summarizeBy: none
+		sourceColumn: rival_on_time_rate
+
+	column is_contested_by_rival
+		dataType: boolean
+		lineageTag: f2451737-a0fe-50af-b929-453d6cba6195
+		summarizeBy: none
+		sourceColumn: is_contested_by_rival
+
+	column expected_arrivals_on_time_vs_rivals
+		dataType: double
+		lineageTag: 9a965e6b-17f5-5ffa-b38c-836ec2660e6d
+		summarizeBy: none
+		sourceColumn: expected_arrivals_on_time_vs_rivals
 
 	partition fct_route_month = m
 		mode: import

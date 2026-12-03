@@ -45,3 +45,16 @@ seeds:
     columns:
       - name: event_month
         data_tests: [not_null]
+
+  - name: t_critical_95
+    description: >
+      Two-sided 95% Student t critical values by degrees of freedom (1-30). Used for gap
+      confidence intervals, which have at most 12 month-clusters per year. Beyond 30 the
+      models fall back to var('ci_z') = 1.96.
+    config:
+      column_types: {degrees_of_freedom: integer, t_critical: double}
+    columns:
+      - name: degrees_of_freedom
+        data_tests: [unique, not_null]
+      - name: t_critical
+        data_tests: [not_null]

@@ -15,6 +15,8 @@ vars:
   # Minimum sectors flown before an airline-period is ranked. Below this, rates are too noisy.
   min_sectors_for_ranking: 100
   # z-score for 95% Wilson confidence intervals.
+  # An airline-year must have at least this many months of data to be ranked.
+  min_months_for_ranking: 6
   ci_z: 1.96
 
 models:

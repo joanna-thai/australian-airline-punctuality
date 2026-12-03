@@ -1,0 +1,37 @@
+[sqlfluff]
+dialect = duckdb
+templater = jinja
+max_line_length = 110
+# Layout and capitalisation rules enforced; a few noisy rules relaxed with reasons.
+exclude_rules = ST06, AM04, RF04
+# ST06: column order (we order by meaning, not by type)
+# AM04: wildcard selects are fine inside CTE chains ("select * from source")
+# RF04: column names like "month_start"/"year" are fine in DuckDB
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+load_macros_from_path = dbt/macros
+
+[sqlfluff:templater:jinja:context]
+min_sectors_for_ranking = 100
+ci_z = 1.96
+
+[sqlfluff:indentation]
+tab_space_size = 4
+indented_joins = False
+indented_using_on = True
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.literals]
+capitalisation_policy = lower
+
+[sqlfluff:rules:aliasing.table]
+aliasing = explicit
+
+[sqlfluff:rules:aliasing.column]
+aliasing = explicit

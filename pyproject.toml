@@ -1,0 +1,57 @@
+[project]
+name = "ground-truth"
+version = "1.0.0"
+description = "Agentic competitor benchmarking of Australia's domestic airlines on BITRE on-time performance data."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { text = "MIT" }
+dependencies = [
+    "duckdb>=1.1,<2",
+    "dbt-core>=1.9,<2",
+    "dbt-duckdb>=1.9,<2",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "plotly>=5.24",
+    "matplotlib>=3.9",
+    "jinja2>=3.1",
+    "typer>=0.12",
+    "httpx>=0.27",
+    "pyyaml>=6",
+    "rich>=13",
+]
+
+[project.scripts]
+bench = "groundtruth.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.7",
+    "sqlfluff>=3.2",
+    "pre-commit>=4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/groundtruth"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "PD", "RUF"]
+# PD010: `.pivot` is clearer than `.pivot_table` for unique keys.
+ignore = ["PD010"]
+
+[tool.ruff.lint.per-file-ignores]
+# Chart titles/subtitles are user-facing sentences; wrapping them hurts readability.
+"src/groundtruth/viz.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

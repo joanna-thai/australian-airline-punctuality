@@ -1,0 +1,45 @@
+# Upstream data sources. `bench ingest` reads this file; nothing else hard-codes a URL.
+sources:
+  bitre_otp:
+    title: BITRE Domestic Airlines - On Time Performance
+    publisher: Bureau of Infrastructure and Transport Research Economics (BITRE)
+    licence: Creative Commons Attribution 3.0 Australia
+    landing_page: https://data.gov.au/data/dataset/domestic-airline-on-time-performance
+    # The CKAN API is queried first so a moved resource URL does not break ingestion.
+    ckan_package_api: https://data.gov.au/data/api/3/action/package_show?id=domestic-airline-on-time-performance
+    resource_name_contains: CSV format
+    fallback_url: https://data.gov.au/data/dataset/29128ebd-dbaa-4ff5-8b86-d9f30de56452/resource/cf663ed1-0c5e-497f-aea9-e74bfda9cf44/download/otp_time_series_web.csv
+    snapshot: data/raw/bitre_otp.csv.gz
+    expected_columns:
+      - Route
+      - Departing_Port
+      - Arriving_Port
+      - Airline
+      - Month
+      - Sectors_Scheduled
+      - Sectors_Flown
+      - Cancellations
+      - Departures_On_Time
+      - Arrivals_On_Time
+      - Departures_Delayed
+      - Arrivals_Delayed
+      - Year
+      - Month_Num
+
+  ourairports:
+    title: OurAirports airport list (Australia subset)
+    publisher: OurAirports
+    licence: Public Domain
+    landing_page: https://ourairports.com/data/
+    url: https://davidmegginson.github.io/ourairports-data/airports.csv
+    filter: { iso_country: AU }
+    snapshot: data/raw/ourairports_au.csv.gz
+    expected_columns:
+      - ident
+      - type
+      - name
+      - latitude_deg
+      - longitude_deg
+      - iso_region
+      - municipality
+      - iata_code

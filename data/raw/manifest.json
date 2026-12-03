@@ -1,0 +1,20 @@
+{
+  "bitre_otp": {
+    "source": "bitre_otp",
+    "url": "https://data.gov.au/data/dataset/29128ebd-dbaa-4ff5-8b86-d9f30de56452/resource/cf663ed1-0c5e-497f-aea9-e74bfda9cf44/download/otp_time_series_web.csv",
+    "snapshot": "data/raw/bitre_otp.csv.gz",
+    "sha256": "fba9b8c00f2f4cb38b550a1aff50a9ac40f98b0bf7215eb1142d2e5f73d0f639",
+    "rows": 120439,
+    "bytes_uncompressed": 10092341,
+    "downloaded_at": "2026-12-03T09:53:03+00:00"
+  },
+  "ourairports": {
+    "source": "ourairports",
+    "url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "snapshot": "data/raw/ourairports_au.csv.gz",
+    "sha256": "218c9578e722ef7d36cbfb03a448ae8e52082f98c8d9b90157767f1f4351e36c",
+    "rows": 2796,
+    "bytes_uncompressed": 338816,
+    "downloaded_at": "2026-12-03T09:53:04+00:00"
+  }
+}

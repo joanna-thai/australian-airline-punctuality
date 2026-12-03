@@ -9,6 +9,7 @@ Rules enforced here (see .claude/skills/create-viz/SKILL.md):
 
 from __future__ import annotations
 
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -55,8 +56,18 @@ def _style() -> None:
 
 
 def _titles(fig, title: str, subtitle: str) -> None:
+    """Title + subtitle, wrapped to the figure width; moves the plot down if they need room."""
+    width_in, height_in = fig.get_size_inches()
+    title = textwrap.fill(title, width=int(width_in * 9))
+    subtitle = textwrap.fill(subtitle, width=int(width_in * 14))
+    n_title, n_sub = title.count("\n") + 1, subtitle.count("\n") + 1
     fig.text(0.02, 0.97, title, fontsize=14, fontweight="bold", color=theme.INK, va="top")
-    fig.text(0.02, 0.915, subtitle, fontsize=10, color=theme.INK_SECONDARY, va="top")
+    sub_y = 0.97 - (0.27 * n_title + 0.1) / height_in
+    fig.text(
+        0.02, sub_y, subtitle, fontsize=10, color=theme.INK_SECONDARY, va="top", linespacing=1.3
+    )
+    header_bottom = sub_y - (0.2 * n_sub + 0.3) / height_in
+    fig.subplots_adjust(top=min(fig.subplotpars.top, header_bottom))
     fig.text(0.02, 0.015, SOURCE, fontsize=7.5, color=theme.INK_SECONDARY)
 
 
@@ -94,43 +105,64 @@ def latest_full_year() -> int:
 
 
 def chart_rank_shift(year: int | None = None) -> list[Path]:
-    """Headline: raw gap vs industry against route-mix-adjusted gap, per airline."""
+    """Headline: raw gap vs industry against route-mix-adjusted gap (with 95% CI), per airline."""
     year = year or latest_full_year()
     df = query(f"""
         select airline, raw_gap_vs_industry * 100 as raw_pts, mix_adjusted_gap * 100 as adj_pts,
-               rank_raw, rank_mix_adjusted
+               mix_adjusted_gap_ci_low * 100 as lo_pts, mix_adjusted_gap_ci_high * 100 as hi_pts
         from marts.mart_airline_benchmark_annual
         where calendar_year = {year} and is_rankable
         order by mix_adjusted_gap
     """)
-    fig, ax = plt.subplots(figsize=(9, 5.2))
-    fig.subplots_adjust(left=0.22, right=0.95, top=0.80, bottom=0.17)
+    fig, ax = plt.subplots(figsize=(9, 5.8))
+    fig.subplots_adjust(left=0.22, right=0.95, top=0.72, bottom=0.15)
     ax.grid(axis="x", color=theme.GRID)
     ax.grid(axis="y", visible=False)
     ax.axvline(0, color=theme.AXIS, linewidth=1)
     for i, row in enumerate(df.itertuples()):
         color = theme.airline_color(row.airline)
-        ax.plot([row.raw_pts, row.adj_pts], [i, i], color=theme.AXIS, linewidth=2, zorder=1)
-        ax.scatter(
-            row.raw_pts, i, s=70, facecolor=theme.SURFACE, edgecolor=color, linewidth=2, zorder=2
+        ax.plot(
+            [row.raw_pts, row.adj_pts],
+            [i + 0.22, i + 0.22],
+            color=theme.AXIS,
+            linewidth=1,
+            linestyle=(0, (1, 2)),
+            zorder=1,
+        )
+        ax.plot(
+            [row.lo_pts, row.hi_pts],
+            [i, i],
+            color=color,
+            linewidth=2,
+            zorder=2,
+            solid_capstyle="round",
         )
         ax.scatter(
-            row.adj_pts, i, s=80, color=color, edgecolor=theme.SURFACE, linewidth=2, zorder=3
+            row.raw_pts,
+            i + 0.22,
+            s=60,
+            facecolor=theme.SURFACE,
+            edgecolor=color,
+            linewidth=2,
+            zorder=3,
+        )
+        ax.scatter(
+            row.adj_pts, i, s=80, color=color, edgecolor=theme.SURFACE, linewidth=2, zorder=4
         )
         ax.annotate(
-            f"#{row.rank_raw} to #{row.rank_mix_adjusted}",
-            (max(row.raw_pts, row.adj_pts), i),
+            f"{row.adj_pts:+.1f} ({row.lo_pts:+.1f} to {row.hi_pts:+.1f})",
+            (max(row.raw_pts, row.hi_pts), i),
             xytext=(10, 0),
             textcoords="offset points",
             va="center",
-            fontsize=9,
+            fontsize=8.5,
             color=theme.INK_SECONDARY,
         )
     ax.set_yticks(range(len(df)), [theme.short(a) for a in df.airline], color=theme.INK)
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:+.0f} pts"))
     ax.set_xlabel("On-time arrival rate vs benchmark (percentage points)")
     xmin, xmax = ax.get_xlim()
-    ax.set_xlim(xmin, xmax + 2.5)
+    ax.set_xlim(xmin, xmax + 5)
     ax.scatter(
         [],
         [],
@@ -144,15 +176,28 @@ def chart_rank_shift(year: int | None = None) -> list[Path]:
         [],
         s=60,
         color=theme.INK_SECONDARY,
-        label="Adjusted: vs peers on the same routes & months",
+        label="Adjusted: vs peers on the same routes (95% CI)",
     )
-    ax.legend(loc="lower right", frameon=False, fontsize=8.5)
-    best = df.sort_values("rank_mix_adjusted").iloc[0]
+    ax.legend(loc="upper left", frameon=False, fontsize=8.5)
+    ahead = [theme.short(a) for a in df.loc[df.lo_pts > 0, "airline"]]
+    hidden = [theme.short(a) for a in df.loc[(df.raw_pts >= 0) & (df.hi_pts < 0), "airline"]]
+    parts = []
+    if len(ahead) == 1:
+        parts.append(f"only {ahead[0]} clearly beats peers on the same routes")
+    elif ahead:
+        parts.append(f"{' and '.join(ahead)} clearly beat peers on the same routes")
+    else:
+        parts.append("no airline clearly beats peers on the same routes")
+    if hidden:
+        verb = "looks" if len(hidden) == 1 else "look"
+        parts.append(
+            f"{' and '.join(hidden)} {verb} average raw but trail{'s' if len(hidden) == 1 else ''}"
+        )
     _titles(
         fig,
-        f"Compare like with like and the {year} punctuality ranking changes",
-        f"{year}, BITRE competitive routes. Hollow = raw gap to industry; filled = gap to "
-        f"peers flying the same routes. Adjusted #1: {theme.short(best.airline)}.",
+        f"{year}: " + "; ".join(parts),
+        f"{year}, BITRE competitive routes. Hollow = raw gap to industry average; filled = gap "
+        "to other airlines on the same route-months, with month-clustered 95% interval.",
     )
     return _save(fig, "01_rank_shift_mix_adjusted")
 

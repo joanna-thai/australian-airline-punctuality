@@ -56,7 +56,7 @@ def collect_data() -> dict:
     """)
     share = query("""
         select month_start, airline_group, any_value(group_share) as share
-        from marts.mart_market_share_monthly group by all order by month_start
+        from marts.mart_market_share_monthly group by all order by month_start, airline_group
     """)
     as_of = query("select max(month_start) from marts.dim_month").iloc[0, 0]
     return {

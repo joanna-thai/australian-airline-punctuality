@@ -32,6 +32,7 @@ MAJOR_AIRLINES = ["Qantas", "Virgin Australia", "Jetstar", "QantasLink", "Rex"]
 def _style() -> None:
     plt.rcParams.update(
         {
+            "svg.hashsalt": "ground-truth",  # stable SVG ids, so rebuilds do not dirty git
             "font.family": "sans-serif",
             "font.sans-serif": [*theme.FONT_STACK[3:], "DejaVu Sans"],
             "font.size": 10,

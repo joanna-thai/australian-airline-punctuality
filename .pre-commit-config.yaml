@@ -1,0 +1,24 @@
+# Install once with: uv run pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --no-sync ruff format
+        language: system
+        types: [python]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --no-sync ruff check --fix
+        language: system
+        types: [python]
+      - id: sqlfluff
+        name: sqlfluff lint (dbt models)
+        entry: uv run --no-sync sqlfluff lint
+        language: system
+        files: ^dbt/models/.*\.sql$
+      - id: no-raw-edits
+        name: raw snapshots only change with the manifest
+        entry: python3 -c "import subprocess,sys; s=subprocess.run(['git','diff','--cached','--name-only'],capture_output=True,text=True).stdout.split(); raw=[f for f in s if f.startswith('data/raw/') and f.endswith('.gz')]; sys.exit(1 if raw and 'data/raw/manifest.json' not in s else 0)"
+        language: system
+        pass_filenames: false

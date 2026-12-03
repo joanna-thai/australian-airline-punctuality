@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Monthly freshness check: BITRE publishes roughly six weeks after month end.
+    - cron: "0 22 20 * *"
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    name: Lint, build, test, validate (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync
+      - name: Lint Python
+        run: uv run ruff check src tests && uv run ruff format --check src tests
+      - name: Lint SQL
+        run: uv run sqlfluff lint dbt/models
+      - name: Doctor
+        run: uv run bench doctor
+      - name: Pipeline from committed snapshot (offline)
+        run: uv run bench all
+      - name: Tests
+        run: uv run pytest
+      - name: Upload artefacts
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ground-truth-outputs
+          path: |
+            dashboards/benchmark.html
+            reports/figures/
+            reports/validation_report.md

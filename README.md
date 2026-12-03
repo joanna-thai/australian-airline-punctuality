@@ -1,6 +1,6 @@
-# Ground Truth
+# Australian Airline Punctuality Benchmark
 
-**Who really runs Australia's most punctual airline?** An AI-agent-built analytics project
+**Ground Truth: who really runs Australia's most punctual airline?** An AI-agent-built analytics project
 that benchmarks Australia's domestic airlines on 22 years of government punctuality data.
 It runs from raw CSV to a validated Power BI model and interactive dashboard, and is
 operated by a team of 11 specialist Claude Code subagents.
@@ -32,7 +32,7 @@ recomputed in the browser from additive counts.</sub>
 The only prerequisites are `git` and [`uv`](https://docs.astral.sh/uv/). uv installs Python 3.12 itself.
 
 ```bash
-git clone <this-repo> ground-truth && cd ground-truth
+git clone https://github.com/joanna-thai/australian-airline-punctuality.git && cd australian-airline-punctuality
 uv sync
 uv run bench setup
 ```

@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Immutable snapshots written by `bench ingest` (see data/raw/manifest.json for
+      URL, sha256 and download time). Paths are relative to the dbt/ directory.
+    meta:
+      external_location: "read_csv('../data/raw/{name}.csv.gz', header = true, all_varchar = true)"
+    tables:
+      - name: bitre_otp
+        description: BITRE monthly on-time performance by route and airline, Jan 2004 onwards. CC BY 3.0 AU.
+        columns:
+          - name: Route
+            data_tests: [not_null]
+          - name: Airline
+            data_tests: [not_null]
+      - name: ourairports_au
+        description: OurAirports airport list filtered to Australia. Public domain.

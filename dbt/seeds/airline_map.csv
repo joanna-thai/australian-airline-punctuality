@@ -1,0 +1,20 @@
+airline_raw,airline,airline_group,business_model,mapping_note
+Qantas,Qantas,Qantas Group,Full service,
+QantasLink,QantasLink,Qantas Group,Regional,
+Jetstar,Jetstar,Qantas Group,Low cost,
+Virgin Australia,Virgin Australia,Virgin Australia Group,Full service,Reported as Virgin Blue before the May 2011 rebrand; BITRE restated history under the new name.
+virgin Australia,Virgin Australia,Virgin Australia Group,Full service,Lower-case variant in upstream file (2023-05 to 2023-10); same airline.
+Virgin Australia Regional Airlines,Virgin Australia Regional Airlines,Virgin Australia Group,Regional,Formed May 2013 from the Skywest acquisition.
+Virgin Australia - ATR/F100 Operations,Virgin Australia Regional Airlines,Virgin Australia Group,Regional,Skywest-operated ATR/F100 flying for Virgin (2011-11 to 2013-04); folded into VARA.
+Tigerair Australia,Tigerair Australia,Virgin Australia Group,Low cost,Grouped with Virgin (owner from 2013-2014 until closure in 2020). Earlier years were owned by Tiger Airways Holdings.
+Regional Express,Rex,Rex Group,Regional,Reported as Regional Express until 2021-06.
+Rex Airlines,Rex,Rex Group,Regional,Reporting name from 2021-07 (includes the 2021-2024 jet operation).
+Skywest,Skywest,Independent,Regional,Acquired by Virgin Australia in 2013; independent for the reported period.
+Macair,Macair,Independent,Regional,
+MacAir,Macair,Independent,Regional,Casing variant in upstream file.
+Ozjet,Ozjet,Independent,Full service,
+Bonza,Bonza,Independent,Low cost,
+Hinterland,Hinterland Aviation,Independent,Regional,
+Skytrans,Skytrans,Independent,Regional,
+Skytrans Australia,Skytrans,Independent,Regional,Reporting name from 2026-01.
+SmartLynx Australia,SmartLynx Australia,Independent,Regional,

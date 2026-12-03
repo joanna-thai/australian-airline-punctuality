@@ -1,0 +1,46 @@
+port_name,iata_code,state
+Adelaide,ADL,SA
+Albury,ABX,NSW
+Alice Springs,ASP,NT
+Armidale,ARM,NSW
+Ayers Rock,AYQ,NT
+Ballina,BNK,NSW
+Brisbane,BNE,QLD
+Broome,BME,WA
+Bundaberg,BDB,QLD
+Burnie,BWT,TAS
+Cairns,CNS,QLD
+Canberra,CBR,ACT
+Coffs Harbour,CFS,NSW
+Darwin,DRW,NT
+Devonport,DPO,TAS
+Dubbo,DBO,NSW
+Emerald,EMD,QLD
+Geraldton,GET,WA
+Gladstone,GLT,QLD
+Gold Coast,OOL,QLD
+Hamilton Island,HTI,QLD
+Hervey Bay,HVB,QLD
+Hobart,HBA,TAS
+Kalgoorlie,KGI,WA
+Karratha,KTA,WA
+Launceston,LST,TAS
+Mackay,MKY,QLD
+Melbourne,MEL,VIC
+Mildura,MQL,VIC
+Moranbah,MOV,QLD
+Mount Isa,ISA,QLD
+Newcastle,NTL,NSW
+Newman,ZNE,WA
+Orange,OAG,NSW
+Perth,PER,WA
+Port Hedland,PHE,WA
+Port Lincoln,PLO,SA
+Port Macquarie,PQQ,NSW
+Proserpine,PPP,QLD
+Rockhampton,ROK,QLD
+Sunshine Coast,MCY,QLD
+Sydney,SYD,NSW
+Tamworth,TMW,NSW
+Townsville,TSV,QLD
+Wagga Wagga,WGA,NSW

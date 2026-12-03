@@ -1,0 +1,9 @@
+# Portable profile: the warehouse path is relative to this dbt/ directory.
+# `bench build` always runs dbt from here, so no machine-specific paths are needed.
+ground_truth:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('GT_DBT_WAREHOUSE', '../data/warehouse/ground_truth.duckdb') }}"
+      threads: 4

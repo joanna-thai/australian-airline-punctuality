@@ -1,0 +1,9 @@
+event_month,event,airline_group,event_type
+2011-05-01,Virgin Blue rebrands as Virgin Australia,Virgin Australia Group,Rebrand
+2013-05-01,Virgin Australia Regional Airlines formed from Skywest,Virgin Australia Group,Corporate
+2020-03-01,COVID-19 travel restrictions begin,Industry,Shock
+2020-04-01,Virgin Australia enters voluntary administration,Virgin Australia Group,Failure
+2021-03-01,Rex launches jet services on trunk routes,Rex Group,Entry
+2023-01-01,Bonza begins flying,Independent,Entry
+2024-04-01,Bonza suspends operations and enters administration,Independent,Failure
+2024-07-01,Rex enters voluntary administration and ends jet services,Rex Group,Failure

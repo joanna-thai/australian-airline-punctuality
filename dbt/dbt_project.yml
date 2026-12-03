@@ -1,0 +1,38 @@
+name: ground_truth
+version: "1.0.0"
+config-version: 2
+profile: ground_truth
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "logs"]
+
+vars:
+  # Minimum sectors flown before an airline-period is ranked. Below this, rates are too noisy.
+  min_sectors_for_ranking: 100
+  # z-score for 95% Wilson confidence intervals.
+  ci_z: 1.96
+
+models:
+  ground_truth:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  ground_truth:
+    +schema: reference
+
+tests:
+  ground_truth:
+    +severity: error

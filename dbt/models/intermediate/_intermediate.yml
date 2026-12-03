@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_otp__enriched
+    description: BITRE rows with canonical airline attributes; route x airline x month grain (network totals flagged).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [route_name, airline, month_start]
+    columns:
+      - name: airline
+        data_tests: [not_null]
+      - name: arrivals_unclassified
+        description: Usually 0. Non-zero rows are diversions or upstream inconsistencies; monitored, not dropped.

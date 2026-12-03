@@ -1,0 +1,47 @@
+version: 2
+
+seeds:
+  - name: airline_map
+    description: >
+      Maps every raw airline name in the BITRE file to a canonical airline, its group
+      (ultimate owner used for group-level benchmarking) and business model. Handles
+      rebrands and casing variants found during /explore-data.
+    config:
+      column_types: {airline_raw: varchar, airline: varchar, airline_group: varchar,
+                     business_model: varchar, mapping_note: varchar}
+    columns:
+      - name: airline_raw
+        data_tests: [unique, not_null]
+      - name: airline
+        data_tests: [not_null]
+      - name: airline_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Qantas Group", "Virgin Australia Group", "Rex Group", "Independent"]
+      - name: business_model
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Full service", "Low cost", "Regional"]
+
+  - name: airports
+    description: BITRE port name to IATA code and state.
+    columns:
+      - name: port_name
+        data_tests: [unique, not_null]
+      - name: iata_code
+        data_tests: [unique, not_null]
+      - name: state
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["NSW", "VIC", "QLD", "SA", "WA", "TAS", "NT", "ACT"]
+
+  - name: industry_events
+    description: Curated timeline of industry events used to annotate charts. Context only, never joined into metrics.
+    config:
+      column_types: {event_month: date}
+    columns:
+      - name: event_month
+        data_tests: [not_null]

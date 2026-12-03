@@ -1,0 +1,183 @@
+version: 2
+
+x-rate-tests: &rate_tests
+  - accepted_range:
+      arguments: {min_value: 0, max_value: 1}
+
+models:
+  # ---------- Dimensions ----------
+  - name: dim_airline
+    description: Canonical airlines with group, business model and reporting window.
+    columns:
+      - name: airline
+        data_tests: [unique, not_null]
+      - name: airline_group
+        data_tests: [not_null]
+
+  - name: dim_port
+    description: BITRE ports with IATA code, state and coordinates (OurAirports).
+    columns:
+      - name: port_name
+        data_tests: [unique, not_null]
+      - name: latitude
+        description: Must be populated for every port so route distances and maps work.
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments: {min_value: -44, max_value: -10}
+      - name: longitude
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments: {min_value: 112, max_value: 154}
+
+  - name: dim_route
+    description: Directional routes with IATA codes, city pair, great-circle distance and distance band.
+    columns:
+      - name: route_name
+        data_tests: [unique, not_null]
+      - name: route_code
+        data_tests: [unique, not_null]
+      - name: distance_km
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments: {min_value: 50, max_value: 4500}
+
+  - name: dim_month
+    description: Calendar months with Australian financial year and industry era.
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]
+
+  # ---------- Facts ----------
+  - name: fct_route_month
+    description: Airline x route x month on competitive routes, with leave-one-out peer benchmark.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [airline, route_name, month_start]
+      - expression_is_true:
+          arguments:
+            expression: "expected_arrivals_on_time is null or expected_arrivals_on_time <= sectors_flown + 0.0001"
+    columns:
+      - name: airline
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_airline'), field: airline}
+      - name: route_name
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_route'), field: route_name}
+      - name: month_start
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_month'), field: month_start}
+      - name: peer_on_time_rate
+        data_tests: *rate_tests
+
+  - name: fct_airline_network_month
+    description: Airline x month whole-network totals as reported to BITRE.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [airline, month_start]
+    columns:
+      - name: on_time_arrival_rate
+        data_tests: *rate_tests
+      - name: cancellation_rate
+        data_tests: *rate_tests
+
+  # ---------- Benchmark marts ----------
+  - name: mart_airline_benchmark_monthly
+    description: Airline x month competitive-route benchmark incl. route-mix-adjusted gap and 95% Wilson CI.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [airline, month_start]
+      - expression_is_true:
+          arguments:
+            expression: "on_time_arrival_rate is null or on_time_arrival_rate between on_time_arrival_rate_ci_low and on_time_arrival_rate_ci_high"
+    columns:
+      - name: on_time_arrival_rate
+        data_tests: *rate_tests
+      - name: cancellation_rate
+        data_tests: *rate_tests
+      - name: mix_adjusted_gap
+        data_tests:
+          - accepted_range:
+              arguments: {min_value: -1, max_value: 1}
+
+  - name: mart_airline_benchmark_annual
+    description: >
+      Headline benchmark. Airline x calendar year on BITRE competitive routes. `rank_raw`
+      orders by raw on-time arrival rate; `rank_mix_adjusted` orders by how far the airline
+      beats (or trails) other airlines on the same routes in the same months.
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [airline, calendar_year]
+    columns:
+      - {name: airline, data_type: varchar, constraints: [{type: not_null}]}
+      - {name: airline_group, data_type: varchar}
+      - {name: calendar_year, data_type: bigint, constraints: [{type: not_null}]}
+      - {name: months_reported, data_type: bigint}
+      - {name: max_routes_operated, data_type: bigint}
+      - {name: sectors_scheduled, data_type: bigint}
+      - {name: sectors_flown, data_type: bigint}
+      - {name: cancellations, data_type: bigint}
+      - {name: departures_on_time, data_type: bigint}
+      - {name: arrivals_on_time, data_type: bigint}
+      - {name: contested_sectors_flown, data_type: bigint}
+      - {name: contested_arrivals_on_time, data_type: bigint}
+      - {name: expected_arrivals_on_time, data_type: double}
+      - name: on_time_arrival_rate
+        data_type: double
+        description: Arrivals on time (within 15 min of schedule) / sectors flown.
+        data_tests: *rate_tests
+      - {name: on_time_arrival_rate_ci_low, data_type: double}
+      - {name: on_time_arrival_rate_ci_high, data_type: double}
+      - {name: on_time_departure_rate, data_type: double}
+      - name: cancellation_rate
+        data_type: double
+        description: Cancellations / sectors scheduled.
+        data_tests: *rate_tests
+      - {name: contested_on_time_rate, data_type: double}
+      - {name: expected_on_time_rate, data_type: double}
+      - {name: industry_on_time_rate, data_type: double}
+      - {name: industry_cancellation_rate, data_type: double}
+      - {name: is_rankable, data_type: boolean}
+      - {name: is_partial_year, data_type: boolean}
+      - name: mix_adjusted_gap
+        data_type: double
+        description: Contested on-time rate minus the rate peers achieved on the same routes and months.
+      - {name: raw_gap_vs_industry, data_type: double}
+      - {name: rank_raw, data_type: bigint}
+      - {name: rank_mix_adjusted, data_type: bigint}
+      - {name: rank_cancellations, data_type: bigint}
+
+  - name: mart_market_share_monthly
+    description: Airline and group share of sectors flown by BITRE-reporting airlines (whole network).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [airline, month_start]
+    columns:
+      - name: airline_share
+        data_tests: *rate_tests
+      - name: group_share
+        data_tests: *rate_tests
+
+  - name: mart_route_competition_monthly
+    description: Route x month competitive intensity (airlines operating, HHI, leader share).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [route_name, month_start]
+    columns:
+      - name: hhi
+        data_tests:
+          - accepted_range:
+              arguments: {min_value: 0, max_value: 10000}

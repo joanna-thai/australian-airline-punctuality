@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: stg_bitre__otp
+    description: BITRE on-time performance, renamed and typed. Includes route totals ("All Airlines") and network totals ("All Ports-All Ports").
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [route_name, airline_raw, month_start]
+    columns:
+      - name: month_start
+        data_tests: [not_null]
+      - name: sectors_scheduled
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments: {min_value: 0}
+      - name: sectors_flown
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments: {min_value: 0}
+      - name: cancellations
+        data_tests:
+          - accepted_range:
+              arguments: {min_value: 0}
+      - name: airline_raw
+        description: Raw airline label. Every value except 'All Airlines' must exist in the airline_map seed.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('airline_map')
+                field: airline_raw
+              config:
+                where: "not is_all_airlines"
+      - name: origin_port
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('airports')
+                field: port_name
+              config:
+                where: "not is_network_total"
+
+  - name: stg_ourairports__airports
+    description: Australian airports with coordinates, deduplicated on IATA code.
+    columns:
+      - name: iata_code
+        data_tests: [unique, not_null]

@@ -17,8 +17,13 @@ ROOT = Path(os.environ.get("CLAUDE_PROJECT_DIR", Path(__file__).resolve().parent
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run(["uv", "run", "--no-sync", "--quiet", *args], cwd=ROOT,
-                          capture_output=True, text=True, check=False)
+    return subprocess.run(
+        ["uv", "run", "--no-sync", "--quiet", *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 def main() -> int:
@@ -44,8 +49,10 @@ def main() -> int:
         return 0
 
     if result.returncode != 0:
-        sys.stderr.write(f"Lint issues in {rel} (fix before continuing):\n"
-                         f"{result.stdout[-3000:]}{result.stderr[-1000:]}")
+        sys.stderr.write(
+            f"Lint issues in {rel} (fix before continuing):\n"
+            f"{result.stdout[-3000:]}{result.stderr[-1000:]}"
+        )
         return 2
     return 0
 

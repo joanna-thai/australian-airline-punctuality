@@ -145,8 +145,15 @@ def sql(
         statement = sys.stdin.read()
     if explain:
         statement = f"explain analyze {statement}"
-    with warehouse.connect() as con:
-        df = con.execute(statement).df()
+    import duckdb
+
+    try:
+        with warehouse.connect() as con:
+            df = con.execute(statement).df()
+    except duckdb.Error as exc:
+        # One clean line: agents read this output and fix the SQL.
+        console.print(f"[red]SQL error:[/] {type(exc).__name__}: {exc}", soft_wrap=True)
+        raise typer.Exit(code=1) from None
     if explain:
         console.print(df.iloc[0, -1])
         return

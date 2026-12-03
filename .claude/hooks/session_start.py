@@ -21,13 +21,17 @@ if not (ROOT / "data/warehouse/ground_truth.duckdb").exists():
     problems.append("the DuckDB warehouse has not been built")
 
 if problems:
-    print("Ground Truth environment is NOT ready: " + "; ".join(problems) + ". "
-          "Run the /onboard skill (or `uv sync && uv run bench setup`) before analysis work.")
+    print(
+        "Ground Truth environment is NOT ready: " + "; ".join(problems) + ". "
+        "Run the /onboard skill (or `uv sync && uv run bench setup`) before analysis work."
+    )
 else:
     latest = "unknown"
     manifest = ROOT / "data/raw/manifest.json"
     if manifest.exists():
         latest = json.loads(manifest.read_text()).get("bitre_otp", {}).get("downloaded_at", latest)
-    print(f"Ground Truth environment ready. BITRE snapshot downloaded {latest}. "
-          "Read AGENTS.md; use /analyze, /explore-data, /write-query, /create-viz, "
-          "/build-dashboard, /validate, /refresh-data, /monthly-brief.")
+    print(
+        f"Ground Truth environment ready. BITRE snapshot downloaded {latest}. "
+        "Read AGENTS.md; use /analyze, /explore-data, /write-query, /create-viz, "
+        "/build-dashboard, /validate, /refresh-data, /monthly-brief."
+    )

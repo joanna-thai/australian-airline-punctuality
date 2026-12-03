@@ -14,24 +14,33 @@ from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT7
 
 CACHE = {}
+
+
 def fetch(uri):
-    url = uri.replace("https://developer.microsoft.com/json-schemas/", "https://raw.githubusercontent.com/microsoft/json-schemas/main/")
+    url = uri.replace(
+        "https://developer.microsoft.com/json-schemas/",
+        "https://raw.githubusercontent.com/microsoft/json-schemas/main/",
+    )
     if url not in CACHE:
         with urllib.request.urlopen(url, timeout=30) as r:
             CACHE[url] = json.load(r)
     return CACHE[url]
 
+
 def retrieve(uri):
     return Resource.from_contents(fetch(uri), default_specification=DRAFT7)
+
 
 registry = Registry(retrieve=retrieve)
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "powerbi")
 ok = bad = 0
-for f in sorted(list(root.rglob("*.json")) + list(root.rglob("*.pbir")) + list(root.rglob("*.pbism")) + list(root.rglob("*.pbip")) + list(root.rglob(".platform"))):
+PATTERNS = ("*.json", "*.pbir", "*.pbism", "*.pbip", ".platform")
+for f in sorted(path for pattern in PATTERNS for path in root.rglob(pattern)):
     doc = json.loads(f.read_text())
     uri = doc.get("$schema")
     if not uri:
-        print("SKIP (no $schema)", f); continue
+        print("SKIP (no $schema)", f)
+        continue
     schema = fetch(uri)
     cls = validators.validator_for(schema, default=Draft7Validator)
     v = cls(schema, registry=registry)
@@ -39,7 +48,8 @@ for f in sorted(list(root.rglob("*.json")) + list(root.rglob("*.pbir")) + list(r
     if errs:
         bad += 1
         print("FAIL", f)
-        for e in errs[:5]: print("   ", list(e.path), e.message[:300])
+        for e in errs[:5]:
+            print("   ", list(e.path), e.message[:300])
     else:
         ok += 1
 print(f"{ok} valid, {bad} invalid")

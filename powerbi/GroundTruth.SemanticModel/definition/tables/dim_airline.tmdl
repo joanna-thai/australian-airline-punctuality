@@ -1,0 +1,55 @@
+/// Canonical airlines with group and business model.
+table dim_airline
+	lineageTag: 8f25cd66-0f44-5341-afe0-f999a0d3bc2f
+
+	column airline
+		dataType: string
+		lineageTag: d07af28d-dc73-5c45-ace1-ab9984111bb8
+		summarizeBy: none
+		sourceColumn: airline
+
+	column airline_group
+		dataType: string
+		lineageTag: 731eb778-9030-5013-9d4d-76e9a006fe05
+		summarizeBy: none
+		sourceColumn: airline_group
+
+	column business_model
+		dataType: string
+		lineageTag: d6bb41b4-e9c4-520f-9bfd-091251fd3fb3
+		summarizeBy: none
+		sourceColumn: business_model
+
+	column first_reported_month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 9ff3ffc1-27a7-50e9-8587-6dc4079969d1
+		summarizeBy: none
+		sourceColumn: first_reported_month
+
+	column last_reported_month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 0d7bd1e0-35c5-5f2f-8bc2-f8134584730f
+		summarizeBy: none
+		sourceColumn: last_reported_month
+
+	column lifetime_sectors_flown
+		dataType: int64
+		lineageTag: 9133323b-ca59-58bf-ba89-3a2879b0532a
+		summarizeBy: none
+		sourceColumn: lifetime_sectors_flown
+
+	column is_currently_reporting
+		dataType: boolean
+		lineageTag: 31646eab-aba8-5a85-bb75-a33d85963991
+		summarizeBy: none
+		sourceColumn: is_currently_reporting
+
+	partition dim_airline = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\dim_airline.parquet"))
+				in
+				    Source

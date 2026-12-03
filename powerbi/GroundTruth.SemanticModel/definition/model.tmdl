@@ -1,0 +1,16 @@
+model Model
+	culture: en-AU
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-AU
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+	annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table dim_airline
+ref table dim_month
+ref table dim_route
+ref table mart_airline_benchmark_monthly
+ref table fct_route_month
+ref table mart_market_share_monthly

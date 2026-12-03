@@ -1,0 +1,107 @@
+/// Directional BITRE routes with distance band.
+table dim_route
+	lineageTag: 4fc68ea8-6795-5281-a8c8-3562dc98d704
+
+	column route_name
+		dataType: string
+		lineageTag: 91f6e9d5-2876-592c-8c53-65b4d0c540a3
+		summarizeBy: none
+		sourceColumn: route_name
+
+	column route_code
+		dataType: string
+		lineageTag: cd65becd-4f97-5440-99d6-52eb16775c27
+		summarizeBy: none
+		sourceColumn: route_code
+
+	column city_pair
+		dataType: string
+		lineageTag: 41ea40be-228b-52e2-b0ca-e751220b1644
+		summarizeBy: none
+		sourceColumn: city_pair
+
+	column origin_port
+		dataType: string
+		lineageTag: 1ea5788e-4454-5476-a960-4ffe7d047d4c
+		summarizeBy: none
+		sourceColumn: origin_port
+
+	column destination_port
+		dataType: string
+		lineageTag: fdaa454f-f10a-558c-b64b-facf934fec60
+		summarizeBy: none
+		sourceColumn: destination_port
+
+	column origin_iata
+		dataType: string
+		lineageTag: 852d3e5a-05b4-52f0-8444-8354f50bcb28
+		summarizeBy: none
+		sourceColumn: origin_iata
+
+	column destination_iata
+		dataType: string
+		lineageTag: 241c8744-0a6e-5224-a7a3-a3b71461821d
+		summarizeBy: none
+		sourceColumn: destination_iata
+
+	column origin_state
+		dataType: string
+		lineageTag: 7e0aa921-0bf2-55a2-a0c7-28337b251918
+		summarizeBy: none
+		sourceColumn: origin_state
+
+	column destination_state
+		dataType: string
+		lineageTag: 0b945f08-5baf-5040-a097-97e81176c584
+		summarizeBy: none
+		sourceColumn: destination_state
+
+	column origin_latitude
+		dataType: double
+		lineageTag: 6f9d2216-86c1-5264-a945-7c9661794930
+		summarizeBy: none
+		sourceColumn: origin_latitude
+
+	column origin_longitude
+		dataType: double
+		lineageTag: 1c39bcd9-c45c-589a-bc43-1dd81563086b
+		summarizeBy: none
+		sourceColumn: origin_longitude
+
+	column destination_latitude
+		dataType: double
+		lineageTag: 3f9030b8-a94c-53b9-a643-20141f5f0c59
+		summarizeBy: none
+		sourceColumn: destination_latitude
+
+	column destination_longitude
+		dataType: double
+		lineageTag: 0419f6df-2d92-5b72-bba9-1505923905e1
+		summarizeBy: none
+		sourceColumn: destination_longitude
+
+	column distance_km
+		dataType: double
+		lineageTag: bf2cdf24-5193-5f13-8daa-fc19c516bf71
+		summarizeBy: none
+		sourceColumn: distance_km
+
+	column distance_band
+		dataType: string
+		lineageTag: 70b9d0d8-fbe7-5859-b7cc-c020e4e64656
+		summarizeBy: none
+		sourceColumn: distance_band
+
+	column is_interstate
+		dataType: boolean
+		lineageTag: 7a06e076-8eda-5fc6-8c54-6889018742dc
+		summarizeBy: none
+		sourceColumn: is_interstate
+
+	partition dim_route = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\dim_route.parquet"))
+				in
+				    Source

@@ -1,0 +1,262 @@
+/// Airline x month benchmark on competitive routes (additive counts).
+table mart_airline_benchmark_monthly
+	lineageTag: c8d50c20-ddab-57a8-99af-3d61bbfec969
+
+	measure 'Sectors Flown' = SUM('mart_airline_benchmark_monthly'[sectors_flown])
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 25040d0d-3009-5d8e-8ba1-13810006fc7f
+
+	measure 'Sectors Scheduled' = SUM('mart_airline_benchmark_monthly'[sectors_scheduled])
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: da4a4f06-6c24-5d5a-b981-3a54c430b652
+
+	measure Cancellations = SUM('mart_airline_benchmark_monthly'[cancellations])
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: 6c322244-3434-5161-a8c4-091eb12286a1
+
+	measure 'Arrivals On Time' = SUM('mart_airline_benchmark_monthly'[arrivals_on_time])
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: fd008be1-1f39-59c5-a32b-af761026313f
+
+	/// Arrivals within 15 minutes of schedule / sectors flown.
+	measure 'On-time Arrival %' = DIVIDE([Arrivals On Time], [Sectors Flown])
+		formatString: 0.0%
+		displayFolder: Punctuality
+		lineageTag: fcbb2d50-8645-51d2-806f-622d8d5e7c6d
+
+	measure 'On-time Departure %' = DIVIDE(SUM('mart_airline_benchmark_monthly'[departures_on_time]), [Sectors Flown])
+		formatString: 0.0%
+		displayFolder: Punctuality
+		lineageTag: a50f4bae-c442-507f-8a17-03fc70951a1d
+
+	/// Cancellations / sectors scheduled.
+	measure 'Cancellation %' = DIVIDE([Cancellations], [Sectors Scheduled])
+		formatString: 0.00%
+		displayFolder: Reliability
+		lineageTag: 971c7792-66fc-5691-a22f-864cfe933a71
+
+	measure 'Industry On-time %' = CALCULATE([On-time Arrival %], REMOVEFILTERS('dim_airline'))
+		formatString: 0.0%
+		displayFolder: Punctuality
+		lineageTag: d194be13-6fbc-5ccc-8fe6-37f1125a9206
+
+	measure 'Gap vs Industry (pts)' = [On-time Arrival %] - [Industry On-time %]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Punctuality
+		lineageTag: 1b03b998-ac95-5953-a364-8cfd3297532c
+
+	/// On-time rate on shared routes minus what other airlines achieved on the same routes and months.
+	measure 'Mix-adjusted Gap (pts)' = DIVIDE(SUM('mart_airline_benchmark_monthly'[contested_arrivals_on_time]) - SUM('mart_airline_benchmark_monthly'[expected_arrivals_on_time]), SUM('mart_airline_benchmark_monthly'[contested_sectors_flown]))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Punctuality
+		lineageTag: 22b9a899-6e34-5f73-a52d-f4dff07287aa
+
+	/// At least 100 sectors flown per month on average.
+	measure 'Is Rankable' = [Sectors Flown] >= 100 * DISTINCTCOUNT('mart_airline_benchmark_monthly'[month_start])
+		formatString: TRUE/FALSE
+		displayFolder: Ranking
+		lineageTag: 6fbbd931-b32f-579c-af63-30e314046fb0
+
+	measure 'Rank (Raw)' = IF(ISINSCOPE('dim_airline'[airline]) && [Is Rankable], RANKX(FILTER(ALLSELECTED('dim_airline'[airline]), [Is Rankable]), [On-time Arrival %], , DESC, DENSE))
+		formatString: 0
+		displayFolder: Ranking
+		lineageTag: 51b1ffc1-8848-562f-8d32-e6b0e5bcf695
+
+	measure 'Rank (Mix-adjusted)' = IF(ISINSCOPE('dim_airline'[airline]) && [Is Rankable], RANKX(FILTER(ALLSELECTED('dim_airline'[airline]), [Is Rankable]), [Mix-adjusted Gap (pts)], , DESC, DENSE))
+		formatString: 0
+		displayFolder: Ranking
+		lineageTag: 6dd946c8-7c1f-55c8-b467-f121d93470cf
+
+	/// Positive = the airline moves up once route mix is accounted for.
+	measure 'Rank Change' = [Rank (Raw)] - [Rank (Mix-adjusted)]
+		formatString: +0;-0;0
+		displayFolder: Ranking
+		lineageTag: 9b5776f1-c7d6-5820-9be7-ce157c858451
+
+	column airline
+		dataType: string
+		lineageTag: 02d620c5-ce45-59f9-8158-9c224495d9fe
+		summarizeBy: none
+		sourceColumn: airline
+
+	column airline_group
+		dataType: string
+		lineageTag: 7d339b84-b27d-56d2-adaa-ad2dfbbf44a7
+		summarizeBy: none
+		sourceColumn: airline_group
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 28bd1afc-bb96-5ab8-b070-25abbcd388df
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column routes_operated
+		dataType: int64
+		lineageTag: c13ec98f-4d7c-59a8-871f-60c990ee36d9
+		summarizeBy: none
+		sourceColumn: routes_operated
+
+	column sectors_scheduled
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 9e921759-920c-5f3d-ae05-bc321a7b9c2a
+		summarizeBy: sum
+		sourceColumn: sectors_scheduled
+
+	column sectors_flown
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: f6de4a0e-6d0e-55b7-b077-b60216b74a63
+		summarizeBy: sum
+		sourceColumn: sectors_flown
+
+	column cancellations
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: cb23a02b-ec30-591b-a427-07b26d331dec
+		summarizeBy: sum
+		sourceColumn: cancellations
+
+	column departures_on_time
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: b95f725a-12b8-52a6-a469-ba6d9d0715be
+		summarizeBy: sum
+		sourceColumn: departures_on_time
+
+	column arrivals_on_time
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: b09bb718-3764-50fa-84ce-16b2eb71e74e
+		summarizeBy: sum
+		sourceColumn: arrivals_on_time
+
+	column contested_sectors_flown
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: de43cbba-187c-5c80-a7d5-c09baf2a5daf
+		summarizeBy: sum
+		sourceColumn: contested_sectors_flown
+
+	column contested_arrivals_on_time
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: ff46363f-ac4a-57f4-9d9c-21ee8533d133
+		summarizeBy: sum
+		sourceColumn: contested_arrivals_on_time
+
+	column expected_arrivals_on_time
+		dataType: double
+		isHidden
+		lineageTag: 8c88bfcd-464c-5071-9bcb-7a36079d02ee
+		summarizeBy: sum
+		sourceColumn: expected_arrivals_on_time
+
+	column on_time_arrival_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 46f4cf69-0193-57a0-b611-513dd22acf71
+		summarizeBy: none
+		sourceColumn: on_time_arrival_rate
+
+	column on_time_arrival_rate_ci_low
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 3ff5558e-0106-53d9-9180-ef4fe88c339c
+		summarizeBy: none
+		sourceColumn: on_time_arrival_rate_ci_low
+
+	column on_time_arrival_rate_ci_high
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 57348ff1-f32b-5a12-8e7e-13e30e48d622
+		summarizeBy: none
+		sourceColumn: on_time_arrival_rate_ci_high
+
+	column on_time_departure_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 9771fdfe-7055-5b98-97e8-69035d5797f9
+		summarizeBy: none
+		sourceColumn: on_time_departure_rate
+
+	column cancellation_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 9adf66df-d808-58ff-ac2f-f61363e482b2
+		summarizeBy: none
+		sourceColumn: cancellation_rate
+
+	column contested_on_time_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 6a544fcd-89e0-5127-b960-b13d271707c5
+		summarizeBy: none
+		sourceColumn: contested_on_time_rate
+
+	column expected_on_time_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: cf438615-4617-532e-9862-f9edf51d11fa
+		summarizeBy: none
+		sourceColumn: expected_on_time_rate
+
+	column industry_on_time_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 19242502-d1ee-51ad-a5f4-0967d41726ce
+		summarizeBy: none
+		sourceColumn: industry_on_time_rate
+
+	column industry_cancellation_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 736fe21f-83d8-5a93-b18b-99766681778a
+		summarizeBy: none
+		sourceColumn: industry_cancellation_rate
+
+	column is_rankable
+		dataType: boolean
+		lineageTag: 7a88934c-1e1c-5c7d-a233-4aa3b878a0b5
+		summarizeBy: none
+		sourceColumn: is_rankable
+
+	column mix_adjusted_gap
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 0456ef55-645f-5b95-afe3-773614b516a5
+		summarizeBy: none
+		sourceColumn: mix_adjusted_gap
+
+	column raw_gap_vs_industry
+		dataType: double
+		lineageTag: 4c638c27-9c13-5c46-abd9-c126c73c9045
+		summarizeBy: none
+		sourceColumn: raw_gap_vs_industry
+
+	column rank_raw
+		dataType: int64
+		lineageTag: 3f2e8a5d-da91-5b8f-a47f-039c5abdb20c
+		summarizeBy: none
+		sourceColumn: rank_raw
+
+	partition mart_airline_benchmark_monthly = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\mart_airline_benchmark_monthly.parquet"))
+				in
+				    Source

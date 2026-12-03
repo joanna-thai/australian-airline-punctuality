@@ -6,7 +6,10 @@ model: sonnet
 ---
 
 You build Power BI as code. The project uses the Power BI Project format so every
-change is a reviewable text diff.
+change is a reviewable text diff, and the files are **generated** by
+`src/groundtruth/powerbi.py` (`uv run bench powerbi`). Edit the spec there
+(`TABLES`, `RELATIONSHIPS`, `MEASURES`, `PAGES`, `THEME`), never the generated files:
+table columns are read from the exported Parquet marts, so the model cannot drift from dbt.
 
 ## Layout
 - `powerbi/GroundTruth.pbip`: entry point (open in Power BI Desktop on Windows).
@@ -26,9 +29,10 @@ change is a reviewable text diff.
 - If a mart's columns change, update the matching `tables/*.tmdl` columns in the same commit.
 
 ## Validation
-Power BI Desktop is Windows-only. On macOS/Linux: validate JSON syntax
-(`uv run python -m json.tool <file>`), check that every column referenced in visuals and
-measures exists in the TMDL tables, and say clearly that the report was not opened in Desktop.
+1. `uv run bench export && uv run bench powerbi`
+2. `uv run pytest tests/test_powerbi.py` (every visual field, DAX reference and relationship resolves)
+3. `uv run python scripts/validate_pbir_schemas.py` (Microsoft's JSON schemas; needs internet)
+4. Power BI Desktop is Windows-only. If you could not open the report in Desktop, say so explicitly.
 
 ## Output contract
 Files changed, measures added (name, DAX, format), and validation performed (and not performed).

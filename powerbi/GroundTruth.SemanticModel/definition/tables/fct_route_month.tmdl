@@ -1,0 +1,157 @@
+/// Airline x route x month on competitive routes with peer benchmark.
+table fct_route_month
+	lineageTag: cd617ff5-a606-5f5e-8dcc-580efdbb4659
+
+	measure 'Route On-time %' = DIVIDE(SUM('fct_route_month'[arrivals_on_time]), SUM('fct_route_month'[sectors_flown]))
+		formatString: 0.0%
+		displayFolder: Routes
+		lineageTag: 3948182c-f42a-5aa5-a17f-2abcab38d18c
+
+	measure 'Route Cancellation %' = DIVIDE(SUM('fct_route_month'[cancellations]), SUM('fct_route_month'[sectors_scheduled]))
+		formatString: 0.00%
+		displayFolder: Routes
+		lineageTag: f97ed6f1-799a-5a1f-aa55-52c9c911cd41
+
+	measure 'Route Flights' = SUM('fct_route_month'[sectors_flown])
+		formatString: #,0
+		displayFolder: Routes
+		lineageTag: 82fd7d2e-6588-5692-a129-c4c3243471da
+
+	column airline
+		dataType: string
+		lineageTag: 68d06950-e7b0-5d7e-87cf-f8d916d0f371
+		summarizeBy: none
+		sourceColumn: airline
+
+	column airline_group
+		dataType: string
+		lineageTag: bfdc196f-e2d8-5b26-a3c7-6c1e0242c9c6
+		summarizeBy: none
+		sourceColumn: airline_group
+
+	column route_name
+		dataType: string
+		lineageTag: 0050ffdf-8745-583a-b988-0604a94652cd
+		summarizeBy: none
+		sourceColumn: route_name
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 3e293776-6a2f-53a0-8466-2029d393d7c0
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column sectors_scheduled
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 32f51bf4-5af3-57d0-92af-8c9f749308e7
+		summarizeBy: sum
+		sourceColumn: sectors_scheduled
+
+	column sectors_flown
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 639c07d6-e0e8-51b4-8e88-0a32cd8bedcf
+		summarizeBy: sum
+		sourceColumn: sectors_flown
+
+	column cancellations
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 4ae8b30f-bcfc-527e-b666-b155f313dcbe
+		summarizeBy: sum
+		sourceColumn: cancellations
+
+	column departures_on_time
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: db4d460b-8198-5969-965d-700c6868b90f
+		summarizeBy: sum
+		sourceColumn: departures_on_time
+
+	column departures_delayed
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: b2750f34-3b38-5ada-81b7-8f1a86a2b15e
+		summarizeBy: sum
+		sourceColumn: departures_delayed
+
+	column arrivals_on_time
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: e868faae-3f4e-5e88-bb58-1b132527fbb1
+		summarizeBy: sum
+		sourceColumn: arrivals_on_time
+
+	column arrivals_delayed
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 41652918-b13d-5e2f-84b7-3361d646cb06
+		summarizeBy: sum
+		sourceColumn: arrivals_delayed
+
+	column arrivals_unclassified
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: db70d6fd-95fe-581c-ba3d-2644a4a74535
+		summarizeBy: sum
+		sourceColumn: arrivals_unclassified
+
+	column route_airlines_operating
+		dataType: int64
+		lineageTag: 0598a295-2214-57b4-afbc-ab22e19a5c9b
+		summarizeBy: none
+		sourceColumn: route_airlines_operating
+
+	column peer_sectors_flown
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: f4a99583-2209-55d5-a486-d79f859d71b9
+		summarizeBy: sum
+		sourceColumn: peer_sectors_flown
+
+	column peer_arrivals_on_time
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 7cc77e89-1862-5a41-8265-dc9a1e1bbf2d
+		summarizeBy: sum
+		sourceColumn: peer_arrivals_on_time
+
+	column peer_on_time_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 6a729032-6e00-5cff-9b40-dbbdbf9dc18f
+		summarizeBy: none
+		sourceColumn: peer_on_time_rate
+
+	column is_contested
+		dataType: boolean
+		lineageTag: 78fee9c7-c30e-56f8-b046-2a2b1af75825
+		summarizeBy: none
+		sourceColumn: is_contested
+
+	column expected_arrivals_on_time
+		dataType: double
+		isHidden
+		lineageTag: 3e6e22be-5b1a-55d2-a3e6-84909c31ad22
+		summarizeBy: sum
+		sourceColumn: expected_arrivals_on_time
+
+	partition fct_route_month = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\fct_route_month.parquet"))
+				in
+				    Source

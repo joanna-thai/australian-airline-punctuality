@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "GroundTruth"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "12ccb7f8-99f7-59bd-8d08-f5e6a116aa2a"
+  }
+}

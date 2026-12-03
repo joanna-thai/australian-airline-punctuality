@@ -107,6 +107,16 @@ def dashboard() -> None:
 
 
 @app.command()
+def powerbi() -> None:
+    """Generate the Power BI project (TMDL model + PBIR report) under powerbi/."""
+    from groundtruth import powerbi as pbi
+
+    start = _step("Generating Power BI project")
+    files = pbi.build()
+    _done(start, f"({len(files)} files)")
+
+
+@app.command()
 def validate() -> None:
     """Run the automated QA gate and write reports/validation_report.md."""
     from groundtruth import validate as val
@@ -162,12 +172,13 @@ def profile(relation: str = typer.Argument(..., help="e.g. marts.fct_route_month
 def run_all(
     refresh: bool = typer.Option(False, help="Download fresh data first (needs internet)."),
 ) -> None:
-    """End-to-end: ingest -> build -> export -> viz -> dashboard -> validate."""
+    """End-to-end: ingest -> build -> export -> viz -> dashboard -> powerbi -> validate."""
     ingest(offline=not refresh)
     build(select=None)
     export()
     viz()
     dashboard()
+    powerbi()
     validate()
     console.print("[bold green]Pipeline complete.[/] Open dashboards/benchmark.html")
 

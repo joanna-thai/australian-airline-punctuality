@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "GroundTruth"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d8c1a710-f63d-5d05-849b-6a43c53af7f9"
+  }
+}

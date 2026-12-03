@@ -1,0 +1,27 @@
+relationship e068506a-99b9-594c-8d96-4b0c057158cc
+	fromColumn: mart_airline_benchmark_monthly.airline
+	toColumn: dim_airline.airline
+
+relationship f809ab50-23b0-53b1-a932-f037eeb64ce9
+	fromColumn: mart_airline_benchmark_monthly.month_start
+	toColumn: dim_month.month_start
+
+relationship df9a1fff-bcee-5b69-8595-2a0d88e8ff65
+	fromColumn: fct_route_month.airline
+	toColumn: dim_airline.airline
+
+relationship db3322e6-5ebe-5b34-b5ff-aef55b0a33ec
+	fromColumn: fct_route_month.month_start
+	toColumn: dim_month.month_start
+
+relationship 105e5388-3e54-5fcf-82ce-e2ac6138cc1c
+	fromColumn: fct_route_month.route_name
+	toColumn: dim_route.route_name
+
+relationship 26351642-ba03-5554-8e58-f689a196bcb7
+	fromColumn: mart_market_share_monthly.airline
+	toColumn: dim_airline.airline
+
+relationship 7bf58ee0-ac4b-5e91-a35f-f63fc419f0ee
+	fromColumn: mart_market_share_monthly.month_start
+	toColumn: dim_month.month_start

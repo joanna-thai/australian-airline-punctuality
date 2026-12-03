@@ -1,0 +1,61 @@
+/// Calendar months with Australian financial year and industry era.
+table dim_month
+	lineageTag: ab428a10-665c-5347-ae78-54aabf50ec78
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 5df5b8a6-09d4-5439-9208-ab6da26f740e
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column calendar_year
+		dataType: int64
+		lineageTag: a8a72bf5-0e06-5a50-8f92-4bc0c9a116a3
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column month_number
+		dataType: int64
+		lineageTag: 503f3421-5399-5b94-9e92-38f8a32e1811
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column month_label
+		dataType: string
+		sortByColumn: month_start
+		lineageTag: acdf2cb6-58e9-5287-ae5e-b9c607cfcd14
+		summarizeBy: none
+		sourceColumn: month_label
+
+	column month_name
+		dataType: string
+		lineageTag: 82e1ab35-e22d-558e-8248-81211cd0bef1
+		summarizeBy: none
+		sourceColumn: month_name
+
+	column calendar_quarter
+		dataType: string
+		lineageTag: aa13f0c8-db46-5c1f-a9fc-d60eb112826e
+		summarizeBy: none
+		sourceColumn: calendar_quarter
+
+	column financial_year
+		dataType: string
+		lineageTag: 6a6c1e01-d8f1-5a49-bbce-83c0e57e8e79
+		summarizeBy: none
+		sourceColumn: financial_year
+
+	column industry_era
+		dataType: string
+		lineageTag: 4a05b4c0-f655-5dcd-8889-5d31b2b3bcef
+		summarizeBy: none
+		sourceColumn: industry_era
+
+	partition dim_month = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\dim_month.parquet"))
+				in
+				    Source

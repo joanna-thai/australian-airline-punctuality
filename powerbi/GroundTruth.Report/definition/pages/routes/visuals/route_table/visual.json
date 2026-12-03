@@ -1,0 +1,102 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "route_table",
+  "position": {
+    "x": 404,
+    "y": 444,
+    "z": 2,
+    "width": 852,
+    "height": 252,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_airline"
+                    }
+                  },
+                  "Property": "airline"
+                }
+              },
+              "queryRef": "dim_airline.airline",
+              "nativeQueryRef": "airline"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_route_month"
+                    }
+                  },
+                  "Property": "Route Flights"
+                }
+              },
+              "queryRef": "fct_route_month.Route Flights",
+              "nativeQueryRef": "Route Flights"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_route_month"
+                    }
+                  },
+                  "Property": "Route On-time %"
+                }
+              },
+              "queryRef": "fct_route_month.Route On-time %",
+              "nativeQueryRef": "Route On-time %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_route_month"
+                    }
+                  },
+                  "Property": "Route Cancellation %"
+                }
+              },
+              "queryRef": "fct_route_month.Route Cancellation %",
+              "nativeQueryRef": "Route Cancellation %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Route detail'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

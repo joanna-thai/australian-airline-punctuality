@@ -1,0 +1,158 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "leader_table",
+  "position": {
+    "x": 24,
+    "y": 164,
+    "z": 4,
+    "width": 1232,
+    "height": 532,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_airline"
+                    }
+                  },
+                  "Property": "airline"
+                }
+              },
+              "queryRef": "dim_airline.airline",
+              "nativeQueryRef": "airline"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_airline_benchmark_monthly"
+                    }
+                  },
+                  "Property": "Sectors Flown"
+                }
+              },
+              "queryRef": "mart_airline_benchmark_monthly.Sectors Flown",
+              "nativeQueryRef": "Sectors Flown"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_airline_benchmark_monthly"
+                    }
+                  },
+                  "Property": "On-time Arrival %"
+                }
+              },
+              "queryRef": "mart_airline_benchmark_monthly.On-time Arrival %",
+              "nativeQueryRef": "On-time Arrival %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_airline_benchmark_monthly"
+                    }
+                  },
+                  "Property": "Rank (Raw)"
+                }
+              },
+              "queryRef": "mart_airline_benchmark_monthly.Rank (Raw)",
+              "nativeQueryRef": "Rank (Raw)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_airline_benchmark_monthly"
+                    }
+                  },
+                  "Property": "Mix-adjusted Gap (pts)"
+                }
+              },
+              "queryRef": "mart_airline_benchmark_monthly.Mix-adjusted Gap (pts)",
+              "nativeQueryRef": "Mix-adjusted Gap (pts)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_airline_benchmark_monthly"
+                    }
+                  },
+                  "Property": "Rank (Mix-adjusted)"
+                }
+              },
+              "queryRef": "mart_airline_benchmark_monthly.Rank (Mix-adjusted)",
+              "nativeQueryRef": "Rank (Mix-adjusted)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_airline_benchmark_monthly"
+                    }
+                  },
+                  "Property": "Rank Change"
+                }
+              },
+              "queryRef": "mart_airline_benchmark_monthly.Rank Change",
+              "nativeQueryRef": "Rank Change"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_airline_benchmark_monthly"
+                    }
+                  },
+                  "Property": "Cancellation %"
+                }
+              },
+              "queryRef": "mart_airline_benchmark_monthly.Cancellation %",
+              "nativeQueryRef": "Cancellation %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Raw vs mix-adjusted punctuality ranking'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

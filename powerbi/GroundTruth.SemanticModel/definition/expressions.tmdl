@@ -1,0 +1,5 @@
+/// Absolute path to the repository's data/marts folder (run `uv run bench export`).
+expression DataFolder = "C:\GroundTruth\data\marts" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 338528ef-de79-5f1b-9367-0c8894517ba9
+
+	annotation PBI_ResultType = Text

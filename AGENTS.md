@@ -32,7 +32,7 @@ a Power BI project (PBIP / TMDL / PBIR as code), and validated written analyses.
 | `analyses/` | One Markdown file per answered question, with a machine-checked `claims:` block. |
 | `reports/` | Figures, data profiles, monthly briefs and `validation_report.md`. |
 | `dashboards/benchmark.html` | Single-file interactive dashboard (committed so it can be opened without Python). |
-| `powerbi/` | `GroundTruth.pbip`, semantic model in TMDL, report in PBIR. Reads `data/marts/*.parquet`. |
+| `powerbi/` | `GroundTruth.pbip`, TMDL model and PBIR report, **generated** by `bench powerbi` from `src/groundtruth/powerbi.py`. Reads `data/marts/*.parquet`. |
 | `docs/` | Architecture, metric definitions, data-quality log, decision records (ADRs). |
 | `.claude/` | Subagents, skills, hooks and settings: the agentic layer. |
 
@@ -40,12 +40,13 @@ a Power BI project (PBIP / TMDL / PBIR as code), and validated written analyses.
 
 ```bash
 uv run bench doctor          # environment check, changes nothing
-uv run bench all             # ingest(offline) -> build -> export -> viz -> dashboard -> validate
+uv run bench all             # ingest(offline) -> build -> export -> viz -> dashboard -> powerbi -> validate
 uv run bench all --refresh   # same, but download the latest BITRE month first
 uv run bench build --select marts
 uv run bench sql "select ..."            # read-only SQL against the warehouse
 uv run bench sql "select ..." --explain  # EXPLAIN ANALYZE
 uv run bench profile marts.fct_route_month
+uv run bench powerbi         # regenerate the Power BI project from code
 uv run bench validate        # QA gate; must pass before anything is shared
 uv run pytest && uv run ruff check src tests && uv run sqlfluff lint dbt/models
 ```

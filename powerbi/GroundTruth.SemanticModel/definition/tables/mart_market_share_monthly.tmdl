@@ -1,0 +1,70 @@
+/// Airline x month share of flights flown (whole networks).
+table mart_market_share_monthly
+	lineageTag: bbb3a6a5-343d-5821-bf01-382e14cbbeb3
+
+	/// Share of flights flown by BITRE-reporting airlines.
+	measure 'Flight Share %' = DIVIDE(SUM('mart_market_share_monthly'[sectors_flown]), CALCULATE(SUM('mart_market_share_monthly'[sectors_flown]), REMOVEFILTERS('dim_airline')))
+		formatString: 0.0%
+		displayFolder: Market share
+		lineageTag: 9671ad25-a29f-57d6-9b31-d860858f1d85
+
+	column airline
+		dataType: string
+		lineageTag: f461589d-2525-5d7d-ac5a-c48e1761c9b5
+		summarizeBy: none
+		sourceColumn: airline
+
+	column airline_group
+		dataType: string
+		lineageTag: 5bdc9632-2129-538f-8737-280fb089d861
+		summarizeBy: none
+		sourceColumn: airline_group
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 0978787b-5b51-5791-abd9-c6025b7c4d74
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column sectors_flown
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 4911cd16-afdf-56bd-9b97-4140f033a2c7
+		summarizeBy: sum
+		sourceColumn: sectors_flown
+
+	column group_sectors_flown
+		dataType: int64
+		lineageTag: bd842c71-eef5-5072-81c8-ddcd9979d9ef
+		summarizeBy: none
+		sourceColumn: group_sectors_flown
+
+	column industry_sectors_flown
+		dataType: int64
+		lineageTag: e83412dc-c408-5c34-96dd-58873f945055
+		summarizeBy: none
+		sourceColumn: industry_sectors_flown
+
+	column airline_share
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 7d8958fa-a713-56b4-9ff1-506ae083de9f
+		summarizeBy: none
+		sourceColumn: airline_share
+
+	column group_share
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 071c7042-6ec5-5e50-a1ce-73e1847166cd
+		summarizeBy: none
+		sourceColumn: group_share
+
+	partition mart_market_share_monthly = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\mart_market_share_monthly.parquet"))
+				in
+				    Source
